@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import type { ModuleNode, Plugin, ResolvedConfig, ViteDevServer } from 'vite'
-import { createFilter, isFileLoadingAllowed, normalizePath } from 'vite'
+import { createFilter, normalizePath } from 'vite'
 import type {
   SFCBlock,
   SFCScriptCompileOptions,
@@ -16,6 +16,7 @@ import {
 import { version } from '../package.json'
 import { resolveCompiler } from './compiler'
 import { parseVueRequest } from './utils/query'
+import { assertFileLoadingAllowed } from './utils/fsServe'
 import {
   type ExtendedSFCDescriptor,
   getDescriptor,
@@ -443,21 +444,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
           if (query.src) {
-            const devServer = options.value.devServer
-            if (
-              devServer &&
-              !isFileLoadingAllowed(devServer.config, normalizePath(filename))
-            ) {
-              // Tag the error with `ERR_DENIED_ID` so Vite responds with a
-              // 403. Vite versions that don't recognize this code fall back
-              // to a generic 500 — still safe, since the file is never read.
-              const err: Error & { code?: string; id?: string } = new Error(
-                `Denied ID ${id}`,
-              )
-              err.code = 'ERR_DENIED_ID'
-              err.id = id
-              throw err
-            }
+            assertFileLoadingAllowed(options.value, filename)
             try {
               return fs.readFileSync(filename, 'utf-8')
             } catch (error) {

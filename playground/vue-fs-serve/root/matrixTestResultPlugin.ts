@@ -8,9 +8,11 @@ const testIds = [
   'unsafe-in-root-script',
   'unsafe-in-root-template',
   'unsafe-in-root-style',
+  'unsafe-in-root-descriptor',
   'unsafe-outside-script',
   'unsafe-outside-template',
   'unsafe-outside-style',
+  'unsafe-outside-descriptor',
 ]
 
 export default function matrixTestResultPlugin(): Plugin {

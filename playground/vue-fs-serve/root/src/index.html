@@ -34,6 +34,14 @@
       testId: 'unsafe-outside-script',
       path: '/unsafe/unsafe.ts?vue&type=script&src=true&lang.ts',
     },
+    {
+      testId: 'unsafe-in-root-descriptor',
+      path: '/root/unsafe-in-root/Unsafe.vue?vue&type=script&lang.js',
+    },
+    {
+      testId: 'unsafe-outside-descriptor',
+      path: '/unsafe/Unsafe.vue?vue&type=script&lang.js',
+    },
   ]
   const variants = {
     '': (path) =>

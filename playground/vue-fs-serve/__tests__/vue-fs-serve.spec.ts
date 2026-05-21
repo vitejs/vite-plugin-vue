@@ -36,6 +36,17 @@ const cases: ReadonlyArray<{
     content: /403 Restricted/,
     skipVariants: [''],
   },
+  {
+    testId: 'unsafe-in-root-descriptor',
+    status: '403',
+    content: /403 Restricted/,
+  },
+  {
+    testId: 'unsafe-outside-descriptor',
+    status: '403',
+    content: /403 Restricted/,
+    skipVariants: [''],
+  },
 ]
 
 describe.skipIf(!isServe)('?vue&src is gated by server.fs.allow', () => {
@@ -45,7 +56,7 @@ describe.skipIf(!isServe)('?vue&src is gated by server.fs.allow', () => {
         continue
       }
 
-      test.concurrent(`${id} (${variantName})`, async () => {
+      test.concurrent(`${id} (${variantName})`, async ({ expect }) => {
         const baseSelector = `.fetch${variantId}-${id}`
         const actualStatus = expect.poll(() =>
           page.textContent(`${baseSelector}-status`),

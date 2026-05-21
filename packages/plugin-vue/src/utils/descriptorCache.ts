@@ -4,6 +4,7 @@ import crypto from 'node:crypto'
 import type { CompilerError, SFCDescriptor } from 'vue/compiler-sfc'
 import { normalizePath } from 'vite'
 import type { ResolvedOptions, VueQuery } from '../index'
+import { assertFileLoadingAllowed } from './fsServe'
 
 // compiler-sfc should be exported so it can be re-used
 export interface SFCParseResult {
@@ -91,9 +92,14 @@ export function getDescriptor(
     return _cache.get(filename)!
   }
   if (createIfNotFound) {
+    let source = code
+    if (source === undefined) {
+      assertFileLoadingAllowed(options, filename)
+      source = fs.readFileSync(filename, 'utf-8')
+    }
     const { descriptor, errors } = createDescriptor(
       filename,
-      code ?? fs.readFileSync(filename, 'utf-8'),
+      source,
       options,
       hmr,
     )
