@@ -20,16 +20,20 @@ const variants = [
 type VariantId = (typeof variants)[number]['variantId']
 const cases: ReadonlyArray<{
   testId: string
-  status: string
-  content: string
+  status: string | string[]
+  content: string | RegExp
   skipVariants?: ReadonlyArray<VariantId>
 }> = [
-  { testId: 'safe-script', status: '200', content: 'hello from safe src' },
-  { testId: 'unsafe-in-root-script', status: '403', content: '' },
+  { testId: 'safe-script', status: '200', content: /hello from safe src/ },
+  {
+    testId: 'unsafe-in-root-script',
+    status: '403',
+    content: /403 Restricted/,
+  },
   {
     testId: 'unsafe-outside-script',
     status: '403',
-    content: '',
+    content: /403 Restricted/,
     skipVariants: [''],
   },
 ]
