@@ -92,7 +92,8 @@ export function resolveScript(
       options.features?.propsDestructure ?? options.script?.propsDestructure,
   })
 
-  if (!options.isProduction && resolved?.deps) {
+  // tracked in build as well, `build --watch` needs it to invalidate the script
+  if (resolved?.deps) {
     for (const [key, sfcs] of typeDepToSFCMap) {
       if (sfcs.has(descriptor.filename) && !resolved.deps.includes(key)) {
         sfcs.delete(descriptor.filename)
