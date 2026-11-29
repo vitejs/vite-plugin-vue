@@ -255,6 +255,8 @@ function vueJsxPlugin(options: Options = {}): Plugin {
           const declaredComponents: string[] = []
           const hotComponents: HotComponent[] = []
 
+          // collect the declarations first, an export specifier can come
+          // before the declaration it refers to
           for (const node of result.ast!.program.body) {
             if (node.type === 'VariableDeclaration') {
               const names = parseComponentDecls(node, defineComponentName)
@@ -262,7 +264,9 @@ function vueJsxPlugin(options: Options = {}): Plugin {
                 declaredComponents.push(...names)
               }
             }
+          }
 
+          for (const node of result.ast!.program.body) {
             if (node.type === 'ExportNamedDeclaration') {
               if (
                 node.declaration &&

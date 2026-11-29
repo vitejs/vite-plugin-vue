@@ -17,6 +17,7 @@ test('should render', async () => {
   expect(await page.textContent('.export-default-as')).toMatch(
     'export default defineComponent as',
   )
+  expect(await page.textContent('.export-before-declaration')).toMatch('7')
 })
 
 test('should update', async () => {
@@ -34,6 +35,8 @@ test('should update', async () => {
   expect(await page.textContent('.src-import')).toMatch('6')
   await page.click('.jsx-with-query')
   expect(await page.textContent('.jsx-with-query')).toMatch('7')
+  await page.click('.export-before-declaration')
+  expect(await page.textContent('.export-before-declaration')).toMatch('8')
 })
 
 describe.runIf(isServe)('vue-jsx server', () => {
@@ -89,6 +92,21 @@ describe.runIf(isServe)('vue-jsx server', () => {
     await expect
       .poll(() => page.textContent('.default-tsx'))
       .toMatch('default tsx updated 3')
+
+    // should not affect other components on the page
+    expect(await page.textContent('.named')).toMatch('1')
+  })
+
+  test('hmr: named export via specifier before the declaration', async () => {
+    editFile('ExportBeforeDeclaration.jsx', (code) =>
+      code.replace(
+        'export before declaration {count',
+        'export before declaration updated {count',
+      ),
+    )
+    await expect
+      .poll(() => page.textContent('.export-before-declaration'))
+      .toMatch('export before declaration updated 7')
 
     // should not affect other components on the page
     expect(await page.textContent('.named')).toMatch('1')
