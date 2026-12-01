@@ -8,6 +8,7 @@
   <div class="hmr-tsx-block">
     <HmrTsx />
   </div>
+  <HmrScriptRevert />
   <HmrCircularReference name="test" />
   <TypeProps msg="msg" bar="bar" :id="123" />
   <TypePropsTsx msg="msg" bar="bar" />
@@ -19,6 +20,7 @@
   <Assets />
   <CustomBlock />
   <SrcImport />
+  <SrcImportTs />
   <ExternalSrcImport />
   <Slotted>
     <div class="slotted">this should be red</div>
@@ -48,6 +50,7 @@
 import { version, defineAsyncComponent } from 'vue'
 import Hmr from './Hmr.vue'
 import HmrTsx from './HmrTsx.vue'
+import HmrScriptRevert from './HmrScriptRevert.vue'
 import WithQuery from './WithQuery.vue?with-query'
 import Syntax from './Syntax.vue'
 import PreProcessors from './PreProcessors.vue'
@@ -56,6 +59,7 @@ import CssModules from './CssModules.vue'
 import Assets from './Assets.vue'
 import CustomBlock from './CustomBlock.vue'
 import SrcImport from './src-import/SrcImport.vue'
+import SrcImportTs from './src-import/SrcImportTs.vue'
 import ExternalSrcImport from '#external/src-import/SrcImport.vue'
 import Slotted from './Slotted.vue'
 import ScanDep from './ScanDep.vue'
