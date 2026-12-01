@@ -23,7 +23,7 @@
     "postinstall": "simple-git-hooks",
     "format": "oxfmt",
     "lint": "eslint --cache .",
-    "typecheck": "tsgo -p scripts --noEmit && tsgo -p playground --noEmit",
+    "typecheck": "tsc -p scripts --noEmit && tsc -p playground --noEmit",
     "test": "pnpm test-unit && pnpm test-serve && pnpm test-build",
     "test-unit": "vitest run",
     "test-serve": "vitest run -c vitest.config.e2e.ts",
