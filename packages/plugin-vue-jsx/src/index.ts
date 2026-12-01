@@ -252,17 +252,21 @@ function vueJsxPlugin(options: Options = {}): Plugin {
           }
 
           // check for hmr injection
-          const declaredComponents: string[] = []
+          const declaredComponents = new Set<string>()
           const hotComponents: HotComponent[] = []
 
+          // collect the declarations first, an export specifier can come
+          // before the declaration it refers to
           for (const node of result.ast!.program.body) {
             if (node.type === 'VariableDeclaration') {
               const names = parseComponentDecls(node, defineComponentName)
-              if (names.length) {
-                declaredComponents.push(...names)
+              for (const name of names) {
+                declaredComponents.add(name)
               }
             }
+          }
 
+          for (const node of result.ast!.program.body) {
             if (node.type === 'ExportNamedDeclaration') {
               if (
                 node.declaration &&
@@ -284,10 +288,7 @@ function vueJsxPlugin(options: Options = {}): Plugin {
                     spec.type === 'ExportSpecifier' &&
                     spec.exported.type === 'Identifier'
                   ) {
-                    const matched = declaredComponents.find(
-                      (name) => name === spec.local.name,
-                    )
-                    if (matched) {
+                    if (declaredComponents.has(spec.local.name)) {
                       hotComponents.push({
                         local: spec.local.name,
                         exported: spec.exported.name,
@@ -302,10 +303,7 @@ function vueJsxPlugin(options: Options = {}): Plugin {
             if (node.type === 'ExportDefaultDeclaration') {
               if (node.declaration.type === 'Identifier') {
                 const _name = node.declaration.name
-                const matched = declaredComponents.find(
-                  (name) => name === _name,
-                )
-                if (matched) {
+                if (declaredComponents.has(_name)) {
                   hotComponents.push({
                     local: _name,
                     exported: 'default',
