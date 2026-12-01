@@ -22,7 +22,7 @@
     "preinstall": "npx only-allow pnpm",
     "postinstall": "simple-git-hooks",
     "format": "oxfmt",
-    "lint": "eslint --cache .",
+    "lint": "oxlint",
     "typecheck": "tsc -p scripts --noEmit && tsc -p playground --noEmit",
     "test": "pnpm test-unit && pnpm test-serve && pnpm test-build",
     "test-unit": "vitest run",
@@ -37,28 +37,23 @@
     "ci-publish": "tsx scripts/publishCI.ts"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@types/babel__core": "^7.20.5",
     "@types/convert-source-map": "^2.0.3",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.19.4",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/release-scripts": "^1.10.0",
-    "eslint": "^10.16.0",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-import-x": "^4.18.1",
-    "eslint-plugin-n": "^18.6.0",
     "eslint-plugin-regexp": "^3.3.3",
     "fs-extra": "^11.4.1",
     "lint-staged": "^17.6.3",
     "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "picocolors": "^1.1.1",
     "playwright-chromium": "^1.65.1",
     "simple-git-hooks": "^2.14.0",
     "tinyexec": "^1.4.0",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.74.0",
     "vite": "catalog:",
     "vitest": "^4.1.12",
     "vue": "catalog:"
@@ -71,13 +66,13 @@
       "oxfmt --no-error-on-unmatched-pattern"
     ],
     "packages/*/{src,types}/**/*.ts": [
-      "eslint --cache --fix"
+      "oxlint --fix"
     ],
     "packages/**/*.d.ts": [
-      "eslint --cache --fix"
+      "oxlint --fix"
     ],
     "playground/**/__tests__/**/*.ts": [
-      "eslint --cache --fix"
+      "oxlint --fix"
     ]
   },
   "packageManager": "pnpm@12.25.1"

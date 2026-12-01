@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { version, defineAsyncComponent } from 'vue'
+import { version, defineAsyncComponent, ref } from 'vue'
 import Hmr from './Hmr.vue'
 import HmrTsx from './HmrTsx.vue'
 import HmrScriptRevert from './HmrScriptRevert.vue'
@@ -67,7 +67,6 @@ import TsImport from './TsImport.vue'
 import AsyncComponent from './AsyncComponent.vue'
 import SetupImportTemplate from './setup-import-template/SetupImportTemplate.vue'
 import WorkerTest from './worker.vue'
-import { ref } from 'vue'
 import Url from './Url.vue'
 import TypeProps from './TypeProps.vue'
 import TypePropsTsx from './TypePropsTsx.vue'
