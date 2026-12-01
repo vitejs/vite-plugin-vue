@@ -20,6 +20,7 @@
     "less": "^4.9.1",
     "pug": "^3.0.4",
     "sass": "^1.108.2",
-    "stylus": "^0.64.0"
+    "stylus": "^0.64.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
