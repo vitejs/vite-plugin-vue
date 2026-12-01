@@ -96,10 +96,7 @@ describe.runIf(isServe)('vue-jsx server', () => {
 
   test('hmr: script in .vue', async () => {
     editFile('Script.vue', (code) =>
-      code.replace(
-        /script\{' '\}\n( *)\{count/,
-        "script updated{' '}\n$1{count",
-      ),
+      code.replace('script {count.value}', 'script updated {count.value}'),
     )
     await expect
       .poll(() => page.textContent('.script'))

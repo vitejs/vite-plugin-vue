@@ -44,7 +44,9 @@ export async function transformMain(
   const prevDescriptor = getPrevDescriptor(filename)
   const { descriptor, errors } = createDescriptor(filename, code, options)
 
-  if (fs.existsSync(filename)) {
+  // only when a dev server exists: `hmrCache` is read by handleHotUpdate() alone, which
+  // never runs on a build, and both caches live until the process exits
+  if (devServer && fs.existsSync(filename)) {
     // populate descriptor cache for HMR if it's not set yet
     getDescriptor(
       filename,
@@ -71,10 +73,6 @@ export async function transformMain(
   // feature information
   const attachedProps: [string, string][] = []
   const hasScoped = descriptor.styles.some((s) => s.scoped)
-  const isTemplateOnlyVapor =
-    !descriptor.script &&
-    !descriptor.scriptSetup &&
-    isVaporMode(descriptor, options)
 
   // script
   const { code: scriptCode, map: scriptMap } = await genScriptCode(
@@ -88,20 +86,11 @@ export async function transformMain(
   // template
   const hasTemplateImport =
     descriptor.template && !isUseInlineTemplate(descriptor, options)
-  const isTemplateInlined =
-    !!descriptor.template &&
-    (!descriptor.template.lang || descriptor.template.lang === 'html') &&
-    !descriptor.template.src
 
   let templateCode = ''
   let templateMap: RawSourceMap | undefined = undefined
-  let templateMultiRoot: boolean | undefined
   if (hasTemplateImport) {
-    ;({
-      code: templateCode,
-      map: templateMap,
-      multiRoot: templateMultiRoot,
-    } = await genTemplateCode(
+    ;({ code: templateCode, map: templateMap } = await genTemplateCode(
       descriptor,
       options,
       pluginContext,
@@ -139,11 +128,6 @@ export async function transformMain(
   const output: string[] = [
     scriptCode,
     templateCode,
-    isTemplateOnlyVapor
-      ? `${scriptIdentifier}.__multiRoot = ${
-          isTemplateInlined ? templateMultiRoot : '_sfc_multiRoot'
-        }`
-      : '',
     stylesCode,
     customBlocksCode,
   ]
@@ -286,11 +270,7 @@ export async function transformMain(
     // applies to the code generated from the template
     emptyScriptLangRE.exec(code)?.[1]
 
-  if (
-    lang &&
-    /tsx?$/.test(lang) &&
-    !descriptor.script?.src // only normal script can have src
-  ) {
+  if (lang && /tsx?$/.test(lang)) {
     // @ts-ignore Rolldown-specific
     const { transformWithOxc } = await import('vite')
     if (transformWithOxc) {
@@ -306,6 +286,9 @@ export async function transformMain(
           sourcemap: options.sourceMap,
         },
         resolvedMap,
+        // so that the `tsconfig` option of Vite is respected
+        options.viteConfig,
+        options.devServer?.watcher,
       )
       resolvedCode = code
       resolvedMap = resolvedMap ? (map as any) : resolvedMap
@@ -351,20 +334,15 @@ async function genTemplateCode(
 ): Promise<{
   code: string
   map?: RawSourceMap
-  multiRoot?: boolean
 }> {
   const template = descriptor.template!
   const hasScoped = descriptor.styles.some((style) => style.scoped)
-  const needsMultiRoot =
-    !descriptor.script &&
-    !descriptor.scriptSetup &&
-    isVaporMode(descriptor, options)
 
   // If the template is not using pre-processor AND is not using external src,
   // compile and inline it directly in the main module. When served in vite this
   // saves an extra request per SFC which can improve load performance.
   if ((!template.lang || template.lang === 'html') && !template.src) {
-    const result = transformTemplateInMain(
+    return transformTemplateInMain(
       template.content,
       descriptor,
       options,
@@ -372,10 +350,6 @@ async function genTemplateCode(
       ssr,
       customElement,
     )
-    return {
-      ...result,
-      multiRoot: needsMultiRoot ? result.multiRoot : undefined,
-    }
   } else {
     if (template.src) {
       await linkSrcToDescriptor(
@@ -397,9 +371,7 @@ async function genTemplateCode(
     const request = JSON.stringify(src + query)
     const renderFnName = ssr ? 'ssrRender' : 'render'
     return {
-      code: `import { ${renderFnName} as _sfc_${renderFnName}${
-        needsMultiRoot ? ', multiRoot as _sfc_multiRoot' : ''
-      } } from ${request}`,
+      code: `import { ${renderFnName} as _sfc_${renderFnName} } from ${request}`,
       map: undefined,
     }
   }
