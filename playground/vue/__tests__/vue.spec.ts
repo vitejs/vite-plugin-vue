@@ -15,6 +15,7 @@ import {
   removeFile,
   serverLogs,
   testDir,
+  viteServer,
   viteTestUrl,
 } from '~utils'
 
@@ -548,6 +549,8 @@ for (const scope of ['scoped', 'unscoped']) {
       const stylePath = normalizePath(
         join(testDir, 'src-import/missing-style-src.css'),
       )
+      // Ignore this fixture so HMR can't reload the shared page during navigation.
+      viteServer.watcher.unwatch(ownerPath)
       addFile(
         owner,
         `<template><div /></template>
