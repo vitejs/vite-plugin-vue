@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ResolvedOptions } from '../src/index'
 import { resolveCompiler } from '../src/compiler'
 import { transformMain } from '../src/main'
@@ -24,12 +24,11 @@ beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-vue-hmr-'))
   filename = path.join(dir, 'Comp.vue')
   fs.writeFileSync(filename, source)
-})
-
-afterEach(() => {
-  invalidateDescriptor(filename)
-  invalidateDescriptor(filename, true)
-  fs.rmSync(dir, { recursive: true, force: true })
+  return () => {
+    invalidateDescriptor(filename)
+    invalidateDescriptor(filename, true)
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 function createOptions(devServer?: unknown): ResolvedOptions {
