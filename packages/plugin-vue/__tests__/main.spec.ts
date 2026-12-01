@@ -7,45 +7,95 @@ import * as compiler from 'vue/compiler-sfc'
 import type { ResolvedOptions } from '../src/index'
 import vue from '../src/index'
 import { transformMain } from '../src/main'
+import { getResolvedScript, resolveScriptBlock } from '../src/script'
+import { createDescriptor } from '../src/utils/descriptorCache'
 
 describe('transformMain', () => {
-  it('forwards inline template warnings to the plugin context', async ({
-    onTestFinished,
-  }) => {
-    const source =
-      '<script setup>const msg = "hi"</script><template>{{ msg }}</template>'
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-vue-'))
-    onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }))
-    const filename = path.join(root, 'Comp.vue')
-    fs.writeFileSync(filename, source)
-    const warnOnInterpolation: NonNullable<
-      compiler.CompilerOptions['nodeTransforms']
-    >[number] = (node, context) => {
-      if (node.type === 5) {
-        context.onWarn(
-          Object.assign(new SyntaxError('custom warning'), {
-            code: 0,
-            loc: node.loc,
-          }),
-        )
+  for (const scenario of [
+    'with a cold cache',
+    'with a warm cache',
+    'before a compile error',
+  ]) {
+    it(`forwards inline template warnings ${scenario}`, async ({
+      onTestFinished,
+    }) => {
+      const source =
+        '<script setup>const msg = "hi"</script>\n<template>  {{ msg }}</template>'
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-vue-'))
+      onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }))
+      const filename = path.join(root, 'Comp.vue')
+      fs.writeFileSync(filename, source)
+      const warnOnInterpolation: NonNullable<
+        compiler.CompilerOptions['nodeTransforms']
+      >[number] = (node, context) => {
+        if (node.type === 5) {
+          context.onWarn(
+            Object.assign(new SyntaxError('custom warning'), {
+              code: 0,
+              loc: node.loc,
+            }),
+          )
+          if (scenario === 'before a compile error') {
+            context.onError(
+              Object.assign(new SyntaxError('custom error'), {
+                code: 0,
+                loc: node.loc,
+              }),
+            )
+          }
+        }
       }
-    }
-    const options = {
-      root,
-      isProduction: true,
-      sourceMap: false,
-      compiler,
-      template: { compilerOptions: { nodeTransforms: [warnOnInterpolation] } },
-    } as ResolvedOptions
-    const pluginContext = { warn: vi.fn() } as any
+      const compileScript = vi.fn(compiler.compileScript)
+      const options = {
+        root,
+        isProduction: true,
+        sourceMap: true,
+        compiler: {
+          ...compiler,
+          compileScript,
+          // Vue versions before 3.4.3 compile without the original SFC AST.
+          version:
+            scenario === 'before a compile error' ? '3.4.2' : compiler.version,
+        },
+        template: {
+          compilerOptions: { nodeTransforms: [warnOnInterpolation] },
+        },
+      } as ResolvedOptions
+      const pluginContext = { warn: vi.fn(), error: vi.fn() } as any
 
-    await transformMain(source, filename, options, pluginContext, false, false)
+      if (scenario === 'with a warm cache') {
+        const { descriptor } = createDescriptor(filename, source, options)
+        resolveScriptBlock(descriptor, options, false, false)
+        expect(getResolvedScript(descriptor, false)?.warnings).toMatchObject([
+          { message: 'custom warning', loc: { source: '{{ msg }}' }, source },
+        ])
+      }
 
-    expect(pluginContext.warn).toHaveBeenCalledExactlyOnceWith({
-      id: filename,
-      message: expect.stringMatching(/^custom warning\n.*\{\{ msg \}\}/s),
+      const transform = transformMain(
+        source,
+        filename,
+        options,
+        pluginContext,
+        false,
+        false,
+      )
+      if (scenario === 'before a compile error') {
+        await expect(transform).rejects.toThrow('custom error')
+        expect(pluginContext.error).toHaveBeenCalledAfter(pluginContext.warn)
+      } else {
+        await transform
+      }
+
+      expect(compileScript).toHaveBeenCalledTimes(1)
+      expect(pluginContext.warn).toHaveBeenCalledExactlyOnceWith({
+        id: filename,
+        loc: { file: filename, line: 2, column: 12 },
+        message: expect.stringMatching(
+          /^custom warning\n[\s\S]*\b2\s*\|\s*<template> {2}\{\{ msg \}\}/,
+        ),
+      })
     })
-  })
+  }
 })
 
 it('reports inline template errors with a rollup location', async ({

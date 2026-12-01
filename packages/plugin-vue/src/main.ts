@@ -20,6 +20,7 @@ import {
   resolveScript,
   scriptIdentifier,
 } from './script'
+import type { TemplateWarning } from './script'
 import { transformTemplateInMain } from './template'
 import { isEqualBlock, isOnlyTemplateChanged } from './handleHotUpdate'
 import { createRollupError } from './utils/error'
@@ -75,12 +76,29 @@ export async function transformMain(
   const hasScoped = descriptor.styles.some((s) => s.scoped)
 
   // script
+  let script: SFCScriptBlock | undefined
+  try {
+    const resolved = resolveScript(descriptor, options, ssr, customElement)
+    if (resolved) {
+      for (const warning of resolved.warnings) {
+        pluginContext.warn(formatTemplateWarning(warning, descriptor, options))
+      }
+      if ('error' in resolved) {
+        throw resolved.error
+      }
+      script = resolved.script
+    }
+  } catch (error: any) {
+    if (error?.loc?.start) {
+      pluginContext.error(createRollupError(descriptor.filename, error))
+    }
+    throw error
+  }
   const { code: scriptCode, map: scriptMap } = await genScriptCode(
     descriptor,
     options,
     pluginContext,
-    ssr,
-    customElement,
+    script,
   )
 
   // template
@@ -377,12 +395,46 @@ async function genTemplateCode(
   }
 }
 
+function formatTemplateWarning(
+  { message, loc, source }: TemplateWarning,
+  descriptor: SFCDescriptor,
+  options: ResolvedOptions,
+): Rollup.RollupLog {
+  const id = descriptor.filename
+  const log: Rollup.RollupLog = { id, message }
+  if (loc) {
+    const { start, end } = loc
+    const templateStart =
+      source === descriptor.template?.content
+        ? descriptor.template.loc.start
+        : undefined
+    const offset = templateStart?.offset ?? 0
+    // Include the code frame in the message so Vite displays it during builds.
+    log.message += `\n${options.compiler.generateCodeFrame(
+      templateStart ? descriptor.source : source,
+      offset + start.offset,
+      offset + end.offset,
+    )}`
+
+    if (source === descriptor.source) {
+      log.loc = { file: id, line: start.line, column: start.column - 1 }
+    } else if (templateStart) {
+      log.loc = {
+        file: id,
+        line: templateStart.line + start.line - 1,
+        column:
+          start.column - 1 + (start.line === 1 ? templateStart.column - 1 : 0),
+      }
+    }
+  }
+  return log
+}
+
 async function genScriptCode(
   descriptor: SFCDescriptor,
   options: ResolvedOptions,
   pluginContext: Rollup.PluginContext,
-  ssr: boolean,
-  customElement: boolean,
+  script: SFCScriptBlock | undefined,
 ): Promise<{
   code: string
   map: RawSourceMap | undefined
@@ -391,21 +443,6 @@ async function genScriptCode(
   let scriptCode = `const ${scriptIdentifier} = { ${vaporFlag} }`
   let map: RawSourceMap | undefined
 
-  let script: SFCScriptBlock | null
-  try {
-    script = resolveScript(
-      descriptor,
-      options,
-      ssr,
-      customElement,
-      pluginContext,
-    )
-  } catch (error: any) {
-    if (error?.loc?.start) {
-      pluginContext.error(createRollupError(descriptor.filename, error))
-    }
-    throw error
-  }
   if (script) {
     // If the script is js/ts and has no external src, it can be directly placed
     // in the main module.
