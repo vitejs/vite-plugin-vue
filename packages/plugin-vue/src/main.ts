@@ -1,6 +1,11 @@
 import path from 'node:path'
 import fs from 'node:fs'
-import type { SFCBlock, SFCDescriptor, SFCScriptBlock } from 'vue/compiler-sfc'
+import type {
+  CompilerError,
+  SFCBlock,
+  SFCDescriptor,
+  SFCScriptBlock,
+} from 'vue/compiler-sfc'
 import type { RawSourceMap } from 'source-map-js'
 import type { EncodedSourceMap as TraceEncodedSourceMap } from '@jridgewell/trace-mapping'
 import { TraceMap, eachMapping } from '@jridgewell/trace-mapping'
@@ -76,29 +81,24 @@ export async function transformMain(
   const hasScoped = descriptor.styles.some((s) => s.scoped)
 
   // script
-  let script: SFCScriptBlock | undefined
-  try {
-    const resolved = resolveScript(descriptor, options, ssr, customElement)
-    if (resolved) {
-      for (const warning of resolved.warnings) {
-        pluginContext.warn(formatTemplateWarning(warning, descriptor, options))
-      }
-      if ('error' in resolved) {
-        throw resolved.error
-      }
-      script = resolved.script
+  const resolved = resolveScript(descriptor, options, ssr, customElement)
+  if (resolved) {
+    for (const warning of resolved.warnings) {
+      pluginContext.warn(formatTemplateWarning(warning, descriptor, options))
     }
-  } catch (error: any) {
-    if (error?.loc?.start) {
-      pluginContext.error(createRollupError(descriptor.filename, error))
+    if ('error' in resolved) {
+      const error = resolved.error as CompilerError | undefined
+      if (error?.loc?.start) {
+        pluginContext.error(createRollupError(descriptor.filename, error))
+      }
+      throw error
     }
-    throw error
   }
   const { code: scriptCode, map: scriptMap } = await genScriptCode(
     descriptor,
     options,
     pluginContext,
-    script,
+    resolved?.script,
   )
 
   // template

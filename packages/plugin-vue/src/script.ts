@@ -100,24 +100,24 @@ export function resolveScript(
     return cached
   }
 
-  const inlineTemplate = isUseInlineTemplate(descriptor, options)
   const warnings: TemplateWarning[] = []
-  let templateOptions = resolveTemplateCompilerOptions(
-    descriptor,
-    options,
-    descriptor.filename,
-    ssr,
-  )
-  if (inlineTemplate && templateOptions) {
-    templateOptions = withTemplateWarnings(
-      templateOptions,
-      descriptor,
-      warnings,
-    )
-  }
-
   let script: SFCScriptBlock
   try {
+    const inlineTemplate = isUseInlineTemplate(descriptor, options)
+    let templateOptions = resolveTemplateCompilerOptions(
+      descriptor,
+      options,
+      descriptor.filename,
+      ssr,
+    )
+    if (inlineTemplate && templateOptions) {
+      templateOptions = withTemplateWarnings(
+        templateOptions,
+        descriptor,
+        warnings,
+      )
+    }
+
     script = options.compiler.compileScript(descriptor, {
       ...options.script,
       id: descriptor.id,
