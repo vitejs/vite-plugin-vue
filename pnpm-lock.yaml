@@ -180,6 +180,16 @@ importers:
         specifier: ^1.6.1
         version: 1.6.1
 
+  playground/custom-element-disable:
+    dependencies:
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.40(typescript@6.0.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: workspace:*
+        version: link:../../packages/plugin-vue
+
   playground/ssr-vue:
     dependencies:
       '@vitejs/test-example-external-component':
