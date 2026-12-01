@@ -1,3 +1,26 @@
+## [6.1.0](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.11...plugin-vue%406.1.0) (2026-12-01)
+### Features
+
+* **plugin-vue:** improve missing Vue SFC style src errors ([#883](https://github.com/vitejs/vite-plugin-vue/issues/883)) ([df28182](https://github.com/vitejs/vite-plugin-vue/commit/df281823472e640679caa7dbe79988199a23a705))
+* **plugin-vue:** respect `dev.sourcemap.css` ([#887](https://github.com/vitejs/vite-plugin-vue/issues/887)) ([9ce1753](https://github.com/vitejs/vite-plugin-vue/commit/9ce17539a877e5c8429beab1f69d29621686b507))
+* **plugin-vue:** respect Vite's `tsconfig` option when compiling SFC TypeScript ([#856](https://github.com/vitejs/vite-plugin-vue/issues/856)) ([18708c9](https://github.com/vitejs/vite-plugin-vue/commit/18708c9c5e4d8f6e4d37c46ac54e113265fb28c5))
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#826](https://github.com/vitejs/vite-plugin-vue/issues/826)) ([ae1043f](https://github.com/vitejs/vite-plugin-vue/commit/ae1043f56bb0ae785f9350ab49c5fd05adf26be1))
+* **plugin-vue:** forward inline template warnings to the plugin context ([#869](https://github.com/vitejs/vite-plugin-vue/issues/869)) ([668685d](https://github.com/vitejs/vite-plugin-vue/commit/668685ddb6aa526d3723d141dbb7c03bf2cbd3db))
+* **plugin-vue:** normalize inline template error locations ([#868](https://github.com/vitejs/vite-plugin-vue/issues/868)) ([085ddf0](https://github.com/vitejs/vite-plugin-vue/commit/085ddf098a9ac7f3ae0ec39ac7fb00aa3c13ddf9))
+* **plugin-vue:** respect `features.customElement: false` ([#865](https://github.com/vitejs/vite-plugin-vue/issues/865)) ([3496bac](https://github.com/vitejs/vite-plugin-vue/commit/3496bac0bd2ff63244fc3f66b17092fccc0b001f))
+* **plugin-vue:** transpile template TypeScript with external scripts ([#864](https://github.com/vitejs/vite-plugin-vue/issues/864)) ([dc2dc0b](https://github.com/vitejs/vite-plugin-vue/commit/dc2dc0be24470eb4158f08096a7a1c7f1585e74e))
+
+### Performance Improvements
+
+* **plugin-vue:** don't build the HMR descriptor when there is no dev server ([#842](https://github.com/vitejs/vite-plugin-vue/issues/842)) ([c3019cc](https://github.com/vitejs/vite-plugin-vue/commit/c3019cc8f469cebdf06532dfb5d06c51ee740b4e))
+
+### Continuous Integration
+
+* run unit tests ([#880](https://github.com/vitejs/vite-plugin-vue/issues/880)) ([fbcfc9b](https://github.com/vitejs/vite-plugin-vue/commit/fbcfc9b41fef11ee72ce00172418614c8ad5e28c))
+
 ## <small>[6.0.11](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.10...plugin-vue%406.0.11) (2026-11-12)</small>
 ### Bug Fixes
 
