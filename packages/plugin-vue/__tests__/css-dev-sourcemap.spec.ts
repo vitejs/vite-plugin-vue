@@ -16,6 +16,12 @@ describe('cssDevSourcemap', () => {
     expect(await resolveCssDevSourcemap({})).toBe(false)
   })
 
+  it('enables CSS sourcemaps when dev.sourcemap is true', async () => {
+    expect(await resolveCssDevSourcemap({ dev: { sourcemap: true } })).toBe(
+      true,
+    )
+  })
+
   it('follows dev.sourcemap.css', async () => {
     expect(
       await resolveCssDevSourcemap({ dev: { sourcemap: { css: true } } }),

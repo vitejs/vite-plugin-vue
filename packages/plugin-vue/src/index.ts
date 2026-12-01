@@ -332,19 +332,18 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
 
     configResolved(config) {
       const { compiler, ...rest } = options.value
-      // Vite 8.4+ resolves `dev.sourcemap` to `{ js, css }`, `css` falling
-      // back to the deprecated `css.devSourcemap`. Vite 5 to 8.3 only read
-      // `css.devSourcemap`, and 6 to 8.3 may keep `dev.sourcemap` a boolean.
+
+      // `dev.sourcemap` exists in Vite 8.4+
       const devSourcemap = config.dev?.sourcemap
+      const devSourcemapCss =
+        typeof devSourcemap === 'object' ? devSourcemap.css : devSourcemap
+
       options.value = {
         compiler: compiler ?? resolveCompiler(config.root),
         ...rest,
         root: config.root,
         sourceMap: config.command === 'build' ? !!config.build.sourcemap : true,
-        cssDevSourcemap:
-          (typeof devSourcemap === 'object' ? devSourcemap.css : undefined) ??
-          config.css?.devSourcemap ??
-          false,
+        cssDevSourcemap: devSourcemapCss ?? config.css?.devSourcemap ?? false,
         isProduction: config.isProduction,
         devToolsEnabled: !!(
           options.value.features?.prodDevtools ||
