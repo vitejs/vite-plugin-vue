@@ -1,3 +1,33 @@
+## <small>[6.0.11](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.10...plugin-vue%406.0.11) (2026-11-12)</small>
+### Bug Fixes
+
+* **plugin-vue:** reload when a script edit is reverted after a template edit ([#849](https://github.com/vitejs/vite-plugin-vue/issues/849)) ([ee04334](https://github.com/vitejs/vite-plugin-vue/commit/ee04334aadbb8cfaa9a77ebc15bb8a270d012f95))
+
+### Code Refactoring
+
+* **plugin-vue:** remove the vapor __multiRoot marker ([#871](https://github.com/vitejs/vite-plugin-vue/issues/871)) ([64586b1](https://github.com/vitejs/vite-plugin-vue/commit/64586b175c3068c2c3e09db2c36a9d29cdb59d58))
+
+## <small>[6.0.10](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.9...plugin-vue%406.0.10) (2026-10-10)</small>
+### Bug Fixes
+
+* **plugin-vue:** compile transformed normal scripts outside vapor mode ([#857](https://github.com/vitejs/vite-plugin-vue/issues/857)) ([7b63e3c](https://github.com/vitejs/vite-plugin-vue/commit/7b63e3cac7430b855ae31545583015ebb125f8f2))
+* **plugin-vue:** correct AST reuse checks and allow Vue 3.6 RC ([ccc06dd](https://github.com/vitejs/vite-plugin-vue/commit/ccc06dd5813b3fcf9b226e9bd0c7ef6c5c082f82))
+
+### Documentation
+
+* **plugin-vue:** clarify compiler initialization hooks ([55d0cab](https://github.com/vitejs/vite-plugin-vue/commit/55d0cabf3cf2f6efad1193dba6464faf912b6ce2))
+
+## <small>[6.0.9](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.8...plugin-vue%406.0.9) (2026-09-14)</small>
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#812](https://github.com/vitejs/vite-plugin-vue/issues/812)) ([b2b559d](https://github.com/vitejs/vite-plugin-vue/commit/b2b559dd01b245be5b09c954ac112833d16c3b8b))
+* **plugin-vue:** initialize compiler correctly ([#475](https://github.com/vitejs/vite-plugin-vue/issues/475)) ([127b03f](https://github.com/vitejs/vite-plugin-vue/commit/127b03fea1581bf1e4118033dcafd58b0417f9bf))
+* **plugin-vue:** transpile TS in templates with empty script block ([#838](https://github.com/vitejs/vite-plugin-vue/issues/838)) ([189148e](https://github.com/vitejs/vite-plugin-vue/commit/189148e7c36d26941a046c45d2455ec1c1edf61e))
+
+### Miscellaneous Chores
+
+* **deps:** update dependency obug to v3 ([#846](https://github.com/vitejs/vite-plugin-vue/issues/846)) ([3180192](https://github.com/vitejs/vite-plugin-vue/commit/3180192830204b7b1bcaa2e07a410d51603b73e0))
+
 ## <small>[6.0.8](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue@6.0.7...plugin-vue@6.0.8) (2026-07-14)</small>
 ### Features
 

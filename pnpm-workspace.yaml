@@ -3,9 +3,9 @@ packages:
   - 'playground/**'
 
 catalog:
-  'vue': ^3.5.40
-  'vite': ^8.2.2
-  'vue-router': ^5.2.0
+  'vue': ^3.5.46
+  'vite': ^8.3.2
+  'vue-router': ^5.6.0
 
 overrides:
   '@vitejs/plugin-vue': workspace:*
