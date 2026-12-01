@@ -1,6 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { join } from 'node:path'
+import { normalizePath } from 'vite'
+import { describe, expect, onTestFinished, test } from 'vitest'
 import { version } from 'vue'
 import {
+  addFile,
   browserLogs,
   editFile,
   findAssetFile,
@@ -9,7 +12,10 @@ import {
   isBuild,
   isServe,
   page,
+  removeFile,
   serverLogs,
+  testDir,
+  viteTestUrl,
 } from '~utils'
 
 test('should render', async () => {
@@ -526,3 +532,33 @@ test('scoped style should be tree-shakeable', async () => {
   const indexCss = findAssetFile(/index-[\w-]+\.css/)
   expect(indexCss).not.toContain('.tree-shake-scoped-style')
 })
+
+for (const scope of ['scoped', 'unscoped']) {
+  test.runIf(isServe)(
+    `reports the owning SFC for a missing ${scope} style src file`,
+    async () => {
+      const owner = `src-import/MissingStyleSrc-${scope}.vue`
+      const ownerPath = normalizePath(join(testDir, owner))
+      const stylePath = normalizePath(
+        join(testDir, 'src-import/missing-style-src.css'),
+      )
+      addFile(
+        owner,
+        `<template><div /></template>
+<style src="${stylePath}"${scope === 'scoped' ? ' scoped' : ''}></style>`,
+      )
+      onTestFinished(() => removeFile(owner))
+
+      await page.goto(
+        new URL('src-import/missing-style.html', viteTestUrl).href,
+      )
+      const logStart = serverLogs.length
+      await page.getByRole('button', { name: `Load ${scope} style` }).click()
+      await expect
+        .poll(() => serverLogs.slice(logStart).join('\n'))
+        .toContain(
+          `Failed to load style src "${stylePath}" imported by ${ownerPath}: ENOENT`,
+        )
+    },
+  )
+}
