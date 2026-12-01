@@ -19,8 +19,7 @@ const source = `<template><div class="box">hi</div></template>
 let dir: string
 let filename: string
 
-// the HMR branch in transformMain is guarded by fs.existsSync, so the file has to be
-// real - otherwise the branch is skipped for the wrong reason and the test cannot fail
+// Seeding the HMR cache requires an existing file.
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-vue-hmr-'))
   filename = path.join(dir, 'Comp.vue')
@@ -54,11 +53,16 @@ function createPluginContext() {
 }
 
 describe('HMR descriptor cache', () => {
-  it('is not populated on a build', async () => {
-    const options = createOptions(undefined)
+  it('parses the transformed SFC once during a build', async () => {
+    const transformedSource = source.replace(
+      'class="box"',
+      'class="box" data-testid="box"',
+    )
+    const parse = vi.fn(compiler.parse)
+    const options = { ...createOptions(), compiler: { ...compiler, parse } }
 
     await transformMain(
-      source,
+      transformedSource,
       filename,
       options,
       createPluginContext(),
@@ -66,12 +70,11 @@ describe('HMR descriptor cache', () => {
       false,
     )
 
-    // hmrCache is only ever read by handleHotUpdate(), which never runs on a build,
-    // and both caches live until the process exits
-    expect(getDescriptor(filename, options, false, true)).toBeUndefined()
+    const parsedSources = parse.mock.calls.map(([code]) => code)
+    expect(parsedSources).toEqual([transformedSource])
   })
 
-  it('is still populated when a dev server is present', async () => {
+  it('populates the cache when a dev server is present', async () => {
     const devServer = { config: { server: {} }, watcher: { on: vi.fn() } }
     const options = createOptions(devServer)
 
