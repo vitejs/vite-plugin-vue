@@ -333,13 +333,19 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
 
     configResolved(config) {
       const { compiler, ...rest } = options.value
+
+      // `dev.sourcemap` exists in Vite 8.4+
+      const devSourcemap = config.dev?.sourcemap
+      const devSourcemapCss =
+        typeof devSourcemap === 'object' ? devSourcemap.css : devSourcemap
+
       options.value = {
         compiler: compiler ?? resolveCompiler(config.root),
         ...rest,
         root: config.root,
         viteConfig: config,
         sourceMap: config.command === 'build' ? !!config.build.sourcemap : true,
-        cssDevSourcemap: config.css?.devSourcemap ?? false,
+        cssDevSourcemap: devSourcemapCss ?? config.css?.devSourcemap ?? false,
         isProduction: config.isProduction,
         devToolsEnabled: !!(
           options.value.features?.prodDevtools ||
