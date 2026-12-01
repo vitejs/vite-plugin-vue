@@ -184,7 +184,7 @@ importers:
     dependencies:
       vue:
         specifier: 'catalog:'
-        version: 3.5.40(typescript@6.0.3)
+        version: 3.5.46(typescript@7.0.2)
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: workspace:*
