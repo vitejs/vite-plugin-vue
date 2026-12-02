@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-// @ts-ignore
+// @ts-expect-error -- resolve the built lib
 import { CompA } from '../dist/lib/my-vue-lib'
 import '../dist/lib/style.css'
 

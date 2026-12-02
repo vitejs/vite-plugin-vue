@@ -1,4 +1,5 @@
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 const timeout = process.env.CI ? 50000 : 30000
@@ -10,7 +11,10 @@ process.env.NODE_ENV = process.env.VITE_TEST_BUILD
 export default defineConfig({
   resolve: {
     alias: {
-      '~utils': resolve(import.meta.dirname, './playground/test-utils'),
+      '~utils': resolve(
+        fileURLToPath(new URL('.', import.meta.url)),
+        './playground/test-utils',
+      ),
     },
   },
   test: {

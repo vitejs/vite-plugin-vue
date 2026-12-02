@@ -37,12 +37,14 @@
     "ci-publish": "tsx scripts/publishCI.ts"
   },
   "devDependencies": {
+    "@e18e/eslint-plugin": "^0.8.1",
     "@types/babel__core": "^7.20.5",
     "@types/convert-source-map": "^2.0.3",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.19.4",
     "@typescript/native": "npm:typescript@^7.1.0-beta",
     "@vitejs/release-scripts": "^1.10.0",
+    "eslint-plugin-n": "^18.6.0",
     "eslint-plugin-regexp": "^3.3.3",
     "fs-extra": "^11.4.1",
     "lint-staged": "^17.6.3",
@@ -52,6 +54,7 @@
     "playwright-chromium": "^1.65.1",
     "simple-git-hooks": "^2.14.0",
     "tinyexec": "^1.4.0",
+    "tsrs": "7.1.0-beta.tsrs6",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "catalog:",
