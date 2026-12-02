@@ -444,7 +444,11 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
           if (query.src) {
-            assertFileLoadingAllowed(options.value, filename)
+            assertFileLoadingAllowed(
+              options.value,
+              this.environment.config,
+              filename,
+            )
             try {
               return fs.readFileSync(filename, 'utf-8')
             } catch (error) {
@@ -455,7 +459,11 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
               )
             }
           }
-          const descriptor = getDescriptor(filename, options.value)!
+          const descriptor = getDescriptor(
+            filename,
+            options.value,
+            this.environment.config,
+          )!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
             // handle <script> + <script setup> merge via compileScript()
@@ -511,7 +519,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           const descriptor: ExtendedSFCDescriptor = query.src
             ? getSrcDescriptor(filename, query) ||
               getTempSrcDescriptor(filename, query)
-            : getDescriptor(filename, options.value)!
+            : getDescriptor(filename, options.value, this.environment.config)!
 
           if (query.src) {
             this.addWatchFile(filename)

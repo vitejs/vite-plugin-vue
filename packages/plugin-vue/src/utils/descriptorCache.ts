@@ -3,6 +3,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import type { CompilerError, SFCDescriptor } from 'vue/compiler-sfc'
 import { normalizePath } from 'vite'
+import type { ResolvedConfig, ResolvedEnvironmentOptions } from 'vite'
 import type { ResolvedOptions, VueQuery } from '../index'
 import { assertFileLoadingAllowed } from './fsServe'
 
@@ -83,6 +84,7 @@ export interface ExtendedSFCDescriptor extends SFCDescriptor {
 export function getDescriptor(
   filename: string,
   options: ResolvedOptions,
+  environmentConfig: (ResolvedConfig & ResolvedEnvironmentOptions) | undefined,
   createIfNotFound = true,
   hmr = false,
   code?: string,
@@ -94,7 +96,7 @@ export function getDescriptor(
   if (createIfNotFound) {
     let source = code
     if (source === undefined) {
-      assertFileLoadingAllowed(options, filename)
+      assertFileLoadingAllowed(options, environmentConfig, filename)
       source = fs.readFileSync(filename, 'utf-8')
     }
     const { descriptor, errors } = createDescriptor(

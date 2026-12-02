@@ -57,6 +57,7 @@ export async function transformMain(
     getDescriptor(
       filename,
       options,
+      pluginContext.environment.config,
       true,
       true,
       // for vue files, create descriptor from fs read to be consistent with

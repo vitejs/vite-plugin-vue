@@ -1,5 +1,10 @@
 import path from 'node:path'
-import { isFileLoadingAllowed, normalizePath } from 'vite'
+import {
+  type ResolvedConfig,
+  type ResolvedEnvironmentOptions,
+  isFileLoadingAllowed,
+  normalizePath,
+} from 'vite'
 import type { ResolvedOptions } from '../index'
 
 /**
@@ -8,6 +13,7 @@ import type { ResolvedOptions } from '../index'
  */
 export function assertFileLoadingAllowed(
   options: ResolvedOptions,
+  environmentConfig: (ResolvedConfig & ResolvedEnvironmentOptions) | undefined,
   filename: string,
 ): void {
   const { devServer } = options
@@ -20,7 +26,13 @@ export function assertFileLoadingAllowed(
     )
   }
 
-  if (isFileLoadingAllowed(devServer.config, normalizePath(filename))) {
+  if (
+    isFileLoadingAllowed(
+      environmentConfig ??
+        (devServer.config as ResolvedConfig & ResolvedEnvironmentOptions),
+      normalizePath(filename),
+    )
+  ) {
     return
   }
   // Tag the error with `ERR_DENIED_ID` so Vite responds with a 403. Vite

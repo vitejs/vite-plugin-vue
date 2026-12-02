@@ -48,6 +48,7 @@ function createPluginContext() {
     error: vi.fn((error: unknown) => {
       throw error
     }),
+    environment: { config: { server: { fs: { strict: false } } } },
   } as any
 }
 
@@ -89,6 +90,8 @@ describe('HMR descriptor cache', () => {
       false,
     )
 
-    expect(getDescriptor(filename, options, false, true)).toBeDefined()
+    expect(
+      getDescriptor(filename, options, undefined, false, true),
+    ).toBeDefined()
   })
 })
