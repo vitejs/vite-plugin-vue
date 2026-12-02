@@ -30,7 +30,13 @@ export async function handleHotUpdate(
   customElement: boolean,
   typeDepModules?: ModuleNode[],
 ): Promise<ModuleNode[] | void> {
-  const prevDescriptor = getDescriptor(file, options, false, true)
+  const prevDescriptor = getDescriptor(
+    file,
+    options,
+    options.devServer?.environments.client.config,
+    false,
+    true,
+  )
   if (!prevDescriptor) {
     // file hasn't been requested yet (e.g. async component)
     return
@@ -46,7 +52,7 @@ export async function handleHotUpdate(
     nonJsModules, // this plugin does not handle non-js modules
   )
   const mainModule = getMainModule(jsModules)
-  const templateModule = jsModules.find((m) => /type=template/.test(m.url))
+  const templateModule = jsModules.find((m) => m.url.includes('type=template'))
 
   // Compile the next script before comparing its AST.
   resolveScriptBlock(descriptor, options, false, customElement)
@@ -339,7 +345,7 @@ function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
 function getMainModule(jsModules: ModuleNode[]) {
   return (
     jsModules
-      .filter((m) => !/type=/.test(m.url) || /type=script/.test(m.url))
+      .filter((m) => !m.url.includes('type=') || m.url.includes('type=script'))
       // #9341
       // We pick the module with the shortest URL in order to pick the module
       // with the lowest number of query parameters.

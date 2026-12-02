@@ -23,7 +23,7 @@ export default defineConfig({
   // special test only hook
   // for tests, remove `<script type="module">` tags and remove `nomodule`
   // attrs so that we run the legacy bundle instead.
-  // @ts-ignore
+  // @ts-expect-error -- custom test hook
   __test__() {
     const indexPath = path.resolve(import.meta.dirname, './dist/index.html')
     let index = fs.readFileSync(indexPath, 'utf-8')

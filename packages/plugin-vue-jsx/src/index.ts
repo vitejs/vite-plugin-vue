@@ -29,7 +29,7 @@ const ssrRegisterHelperCode =
 function ssrRegisterHelper(comp: ComponentOptions, filename: string) {
   const setup = comp.setup
   comp.setup = (props, ctx) => {
-    // @ts-ignore
+    // @ts-expect-error -- ssrContext is not typed
     const ssrContext = useSSRContext()
     ;(ssrContext.modules || (ssrContext.modules = new Set())).add(filename)
     if (setup) {
@@ -57,13 +57,13 @@ function vueJsxPlugin(options: Options = {}): Plugin {
   const resolveTsPlugin = () => {
     tsPluginPromise ??=
       tsTransform === 'built-in'
-        ? // @ts-ignore missing type
+        ? // @ts-expect-error missing type
           import('@babel/plugin-syntax-typescript').then((r) =>
             babel.createConfigItem([r.default, { isTSX: true }], {
               type: 'plugin',
             })!,
           )
-        : // @ts-ignore missing type
+        : // @ts-expect-error missing type
           import('@babel/plugin-transform-typescript').then((r) =>
             babel.createConfigItem(
               [
@@ -83,7 +83,7 @@ function vueJsxPlugin(options: Options = {}): Plugin {
       const parseDefine = (v: unknown) => {
         try {
           return typeof v === 'string' ? JSON.parse(v) : v
-        } catch (err) {
+        } catch {
           return v
         }
       }
@@ -326,7 +326,7 @@ function vueJsxPlugin(options: Options = {}): Plugin {
           }
 
           if (hotComponents.length) {
-            if (needHmr && !ssr && !/\?vue&type=script/.test(id)) {
+            if (needHmr && !ssr && !id.includes('?vue&type=script')) {
               let code = result.code
               let callbackCode = ``
               for (const { local, exported, id } of hotComponents) {

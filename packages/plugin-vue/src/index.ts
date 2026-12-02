@@ -16,6 +16,7 @@ import {
 import { version } from '../package.json'
 import { resolveCompiler } from './compiler'
 import { parseVueRequest } from './utils/query'
+import { assertFileLoadingAllowed } from './utils/fsServe'
 import {
   type ExtendedSFCDescriptor,
   getDescriptor,
@@ -329,7 +330,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       const parseDefine = (v: unknown) => {
         try {
           return typeof v === 'string' ? JSON.parse(v) : v
-        } catch (err) {
+        } catch {
           return v
         }
       }
@@ -354,7 +355,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
             false,
         },
         ssr: {
-          // @ts-ignore -- config.legacy.buildSsrCjsExternalHeuristics will be removed in Vite 5
+          // @ts-expect-error -- config.legacy.buildSsrCjsExternalHeuristics will be removed in Vite 5
           external: config.legacy?.buildSsrCjsExternalHeuristics
             ? ['vue', '@vue/server-renderer']
             : [],
@@ -389,8 +390,8 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       config.logger.warn = (...args) => {
         const msg = args[0]
         if (
-          msg.match(
-            /\[lightningcss\] '(deep|slotted|global)' is not recognized as a valid pseudo-/,
+          /\[lightningcss\] '(?:deep|slotted|global)' is not recognized as a valid pseudo-/.test(
+            msg,
           )
         ) {
           return
@@ -474,6 +475,11 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
           if (query.src) {
+            assertFileLoadingAllowed(
+              options.value,
+              this.environment.config,
+              filename,
+            )
             try {
               return fs.readFileSync(filename, 'utf-8')
             } catch (error) {
@@ -484,7 +490,11 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
               )
             }
           }
-          const descriptor = getDescriptor(filename, options.value)!
+          const descriptor = getDescriptor(
+            filename,
+            options.value,
+            this.environment.config,
+          )!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
             // handle <script> + <script setup> merge via compileScript()
@@ -540,7 +550,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           const descriptor: ExtendedSFCDescriptor = query.src
             ? getSrcDescriptor(filename, query) ||
               getTempSrcDescriptor(filename, query)
-            : getDescriptor(filename, options.value)!
+            : getDescriptor(filename, options.value, this.environment.config)!
 
           if (query.src) {
             this.addWatchFile(filename)

@@ -1,0 +1,85 @@
+<h1>plugin-vue ?vue&amp;src safe mount</h1>
+<div id="app"></div>
+
+<!-- REPLACE WITH MATRIX TEST RESULT -->
+
+<script type="module" src="./main.ts"></script>
+<script type="module">
+  const fsBase = '/@fs/' + ROOT
+
+  function joinUrlSegments(a, b) {
+    if (!a || !b) {
+      return a || b || ''
+    }
+    if (a.endsWith('/')) {
+      a = a.substring(0, a.length - 1)
+    }
+    if (b[0] !== '/') {
+      b = '/' + b
+    }
+    return a + b
+  }
+
+  const paths = [
+    {
+      testId: 'safe-script',
+      path: '/root/src/safe/safe.ts?vue&type=script&src=true&lang.ts',
+    },
+
+    {
+      testId: 'unsafe-in-root-script',
+      path: '/root/unsafe-in-root/unsafe.ts?vue&type=script&src=true&lang.ts',
+    },
+    {
+      testId: 'unsafe-outside-script',
+      path: '/unsafe/unsafe.ts?vue&type=script&src=true&lang.ts',
+    },
+    {
+      testId: 'unsafe-in-root-descriptor',
+      path: '/root/unsafe-in-root/Unsafe.vue?vue&type=script&lang.js',
+    },
+    {
+      testId: 'unsafe-outside-descriptor',
+      path: '/unsafe/Unsafe.vue?vue&type=script&lang.js',
+    },
+  ]
+  const variants = {
+    '': (path) =>
+      path.startsWith('/root/')
+        ? joinUrlSegments('', path.replace(/^\/root/, ''))
+        : false,
+    '-fs': (path) => joinUrlSegments('', fsBase + path),
+  }
+
+  for (const { testId, path } of paths) {
+    for (const [variantName, transformPath] of Object.entries(variants)) {
+      const baseSelector = `.fetch${variantName}-${testId}`
+      const resolvedPath = transformPath(path)
+      if (resolvedPath === false) {
+        text(`${baseSelector}-path`, '--')
+        document.querySelector(
+          `a[href="#${baseSelector.slice(1)}-content"]`,
+        ).textContent = ''
+        text(`${baseSelector}-content`, '--')
+        continue
+      }
+
+      text(`${baseSelector}-path`, resolvedPath)
+      fetch(resolvedPath)
+        .then((r) => {
+          text(`${baseSelector}-status`, r.status)
+          return r.text()
+        })
+        .then((data) => {
+          text(`${baseSelector}-content`, data)
+        })
+        .catch((e) => {
+          console.error(e)
+        })
+    }
+  }
+
+  function text(sel, text) {
+    document.querySelector(sel).textContent = text
+  }
+</script>

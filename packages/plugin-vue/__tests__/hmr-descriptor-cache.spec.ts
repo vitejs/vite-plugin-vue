@@ -48,6 +48,7 @@ function createPluginContext() {
     error: vi.fn((error: unknown) => {
       throw error
     }),
+    environment: { config: { server: { fs: { strict: false } } } },
   } as any
 }
 
@@ -70,11 +71,14 @@ describe('HMR descriptor cache', () => {
     )
 
     const parsedSources = parse.mock.calls.map(([code]) => code)
-    expect(parsedSources).toEqual([transformedSource])
+    expect(parsedSources).toStrictEqual([transformedSource])
   })
 
   it('populates the cache when a dev server is present', async () => {
-    const devServer = { config: { server: {} }, watcher: { on: vi.fn() } }
+    const devServer = {
+      config: { server: { fs: { strict: false } } },
+      watcher: { on: vi.fn() },
+    }
     const options = createOptions(devServer)
 
     await transformMain(
@@ -86,6 +90,8 @@ describe('HMR descriptor cache', () => {
       false,
     )
 
-    expect(getDescriptor(filename, options, false, true)).toBeDefined()
+    expect(
+      getDescriptor(filename, options, undefined, false, true),
+    ).toBeDefined()
   })
 })

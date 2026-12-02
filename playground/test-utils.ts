@@ -246,7 +246,7 @@ async function untilBrowserLog(
 
 export const extractSourcemap = (content: string): any => {
   const lines = content.trim().split('\n')
-  return fromComment(lines[lines.length - 1]).toObject()
+  return fromComment(lines.at(-1)!).toObject()
 }
 
 export const formatSourcemapForSnapshot = (map: any): any => {

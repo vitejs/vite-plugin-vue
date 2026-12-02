@@ -3,6 +3,7 @@
   "exclude": ["**/*.spec.ts"],
   "compilerOptions": {
     "outDir": "dist",
+    "rootDir": "src",
     "target": "es2023",
     "module": "preserve",
     "moduleResolution": "bundler",
