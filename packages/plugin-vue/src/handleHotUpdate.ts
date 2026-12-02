@@ -30,7 +30,13 @@ export async function handleHotUpdate(
   customElement: boolean,
   typeDepModules?: ModuleNode[],
 ): Promise<ModuleNode[] | void> {
-  const prevDescriptor = getDescriptor(file, options, false, true)
+  const prevDescriptor = getDescriptor(
+    file,
+    options,
+    options.devServer?.environments.client.config,
+    false,
+    true,
+  )
   if (!prevDescriptor) {
     // file hasn't been requested yet (e.g. async component)
     return
