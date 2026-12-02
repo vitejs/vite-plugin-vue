@@ -192,7 +192,7 @@ test('client navigation', async () => {
 
 test('import.meta.url', async () => {
   await page.goto(url)
-  expect(await page.textContent('.protocol')).toEqual('file:')
+  expect(await page.textContent('.protocol')).toBe('file:')
 })
 
 test.runIf(isBuild)('dynamic css file should be preloaded', async () => {
