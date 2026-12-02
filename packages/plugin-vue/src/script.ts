@@ -26,6 +26,9 @@ let clientCache = new WeakMap<SFCDescriptor, ResolvedScript>()
 let ssrCache = new WeakMap<SFCDescriptor, ResolvedScript>()
 
 export const typeDepToSFCMap = new Map<string, Set<string>>()
+// Reverse index so that a resolved SFC only needs to clean up its own
+// previous deps instead of scanning the whole typeDepToSFCMap.
+const sfcToTypeDepsMap = new Map<string, string[]>()
 
 export function invalidateScript(filename: string): void {
   const desc = descriptorCache.get(filename)
@@ -53,6 +56,8 @@ export function setResolvedScript(
 export function clearScriptCache(): void {
   clientCache = new WeakMap()
   ssrCache = new WeakMap()
+  typeDepToSFCMap.clear()
+  sfcToTypeDepsMap.clear()
 }
 
 // Check if we can use compile template as inlined render function
@@ -139,18 +144,23 @@ export function resolveScript(
   }
 
   if (!options.isProduction && script?.deps) {
-    for (const [key, sfcs] of typeDepToSFCMap) {
-      if (sfcs.has(descriptor.filename) && !script.deps.includes(key)) {
-        sfcs.delete(descriptor.filename)
+    const filename = descriptor.filename
+    const prevDeps = sfcToTypeDepsMap.get(filename)
+    if (prevDeps) {
+      for (const dep of prevDeps) {
+        if (!script.deps.includes(dep)) {
+          typeDepToSFCMap.get(dep)?.delete(filename)
+        }
       }
     }
+    sfcToTypeDepsMap.set(filename, script.deps)
 
     for (const dep of script.deps) {
       const existingSet = typeDepToSFCMap.get(dep)
       if (!existingSet) {
-        typeDepToSFCMap.set(dep, new Set([descriptor.filename]))
+        typeDepToSFCMap.set(dep, new Set([filename]))
       } else {
-        existingSet.add(descriptor.filename)
+        existingSet.add(filename)
       }
     }
   }
