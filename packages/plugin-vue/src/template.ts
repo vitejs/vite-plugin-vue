@@ -7,7 +7,7 @@ import type {
   SFCTemplateCompileResults,
 } from 'vue/compiler-sfc'
 import type { Rollup } from 'vite'
-import { getResolvedScript, resolveScript } from './script'
+import { getResolvedScript, resolveScriptBlock } from './script'
 import { createRollupError } from './utils/error'
 import { isVaporMode } from './utils/vapor'
 import type { ResolvedOptions } from './index'
@@ -91,7 +91,7 @@ export function compile(
   ssr: boolean,
   customElement: boolean,
 ) {
-  resolveScript(descriptor, options, ssr, customElement)
+  resolveScriptBlock(descriptor, options, ssr, customElement)
   const result = options.compiler.compileTemplate({
     ...resolveTemplateCompilerOptions(descriptor, options, filename, ssr)!,
     source: code,
@@ -129,7 +129,7 @@ export function resolveTemplateCompilerOptions(
   if (!block) {
     return
   }
-  const resolvedScript = getResolvedScript(descriptor, ssr)
+  const resolvedScript = getResolvedScript(descriptor, ssr)?.script
   const hasScoped = descriptor.styles.some((s) => s.scoped)
   const { id, cssVars } = descriptor
 

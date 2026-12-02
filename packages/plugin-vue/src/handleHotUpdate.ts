@@ -14,7 +14,7 @@ import {
 import {
   getResolvedScript,
   invalidateScript,
-  resolveScript,
+  resolveScriptBlock,
   setResolvedScript,
 } from './script'
 import type { ResolvedOptions } from './index'
@@ -48,8 +48,8 @@ export async function handleHotUpdate(
   const mainModule = getMainModule(jsModules)
   const templateModule = jsModules.find((m) => /type=template/.test(m.url))
 
-  // trigger resolveScript for descriptor so that we'll have the AST ready
-  resolveScript(descriptor, options, false, customElement)
+  // Compile the next script before comparing its AST.
+  resolveScriptBlock(descriptor, options, false, customElement)
   const scriptChanged = hasScriptChanged(prevDescriptor, descriptor)
   if (scriptChanged) {
     affectedModules.add(getScriptModule(jsModules) || mainModule)
@@ -307,8 +307,8 @@ function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
 
   // check for scriptAst/scriptSetupAst changes
   // note that the next ast is not available yet, so we need to trigger parsing
-  const prevScript = getResolvedScript(prev, false)
-  const nextScript = getResolvedScript(next, false)
+  const prevScript = getResolvedScript(prev, false)?.script
+  const nextScript = getResolvedScript(next, false)?.script
 
   if (
     !isEqualBlock(prev.script, next.script) &&
@@ -327,9 +327,8 @@ function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
   // <script setup lang="ts"> prunes non-unused imports
   // the imports pruning depends on template, so script may need to re-compile
   // based on template changes
-  const prevResolvedScript = getResolvedScript(prev, false)
   // this is only available in vue@^3.2.23
-  const prevImports = prevResolvedScript?.imports
+  const prevImports = prevScript?.imports
   if (prevImports) {
     return !next.template || next.shouldForceReload(prevImports)
   }

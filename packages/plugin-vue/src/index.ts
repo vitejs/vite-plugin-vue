@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import type { ModuleNode, Plugin, ViteDevServer } from 'vite'
+import type { ModuleNode, Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import { createFilter, normalizePath } from 'vite'
 import type {
   SFCBlock,
@@ -25,7 +25,7 @@ import {
 import {
   clearScriptCache,
   invalidateScript,
-  resolveScript,
+  resolveScriptBlock,
   typeDepToSFCMap,
 } from './script'
 import { transformMain } from './main'
@@ -185,6 +185,7 @@ export interface ResolvedOptions extends Omit<Options, 'include' | 'exclude'> {
   sourceMap: boolean
   cssDevSourcemap: boolean
   devServer?: ViteDevServer
+  viteConfig?: ResolvedConfig
   devToolsEnabled?: boolean
 }
 
@@ -225,7 +226,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
   const filter = computed(() => createFilter(include.value, exclude.value))
   const customElementFilter = computed(() => {
     const customElement =
-      options.value.features?.customElement || options.value.customElement
+      options.value.features?.customElement ?? options.value.customElement
     return typeof customElement === 'boolean'
       ? () => customElement
       : createFilter(customElement)
@@ -363,12 +364,19 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
 
     configResolved(config) {
       const { compiler, ...rest } = options.value
+
+      // `dev.sourcemap` exists in Vite 8.4+
+      const devSourcemap = config.dev?.sourcemap
+      const devSourcemapCss =
+        typeof devSourcemap === 'object' ? devSourcemap.css : devSourcemap
+
       options.value = {
         compiler: compiler ?? resolveCompiler(config.root),
         ...rest,
         root: config.root,
+        viteConfig: config,
         sourceMap: config.command === 'build' ? !!config.build.sourcemap : true,
-        cssDevSourcemap: config.css?.devSourcemap ?? false,
+        cssDevSourcemap: devSourcemapCss ?? config.css?.devSourcemap ?? false,
         isProduction: config.isProduction,
         devToolsEnabled: !!(
           options.value.features?.prodDevtools ||
@@ -466,13 +474,21 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
           if (query.src) {
-            return fs.readFileSync(filename, 'utf-8')
+            try {
+              return fs.readFileSync(filename, 'utf-8')
+            } catch (error) {
+              const owner = getSrcDescriptor(filename, query)?.filename
+              const suffix = owner ? ` imported by ${owner}` : ''
+              throw this.error(
+                `Failed to load ${query.type || 'block'} src "${filename}"${suffix}: ${error instanceof Error ? error.message : String(error)}`,
+              )
+            }
           }
           const descriptor = getDescriptor(filename, options.value)!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
             // handle <script> + <script setup> merge via compileScript()
-            block = resolveScript(
+            block = resolveScriptBlock(
               descriptor,
               options.value,
               ssr,

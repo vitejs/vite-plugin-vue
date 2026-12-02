@@ -49,7 +49,19 @@ async function startWatch() {
     root,
     configFile: false,
     logLevel: 'silent',
-    plugins: [vuePlugin()],
+    plugins: [
+      vuePlugin({
+        script: {
+          // typescript 7 does not expose `ts.sys`, which the compiler falls
+          // back to for resolving imported types
+          fs: {
+            fileExists: fs.existsSync,
+            readFile: (file) => fs.readFileSync(file, 'utf-8'),
+            realpath: fs.realpathSync,
+          },
+        },
+      }),
+    ],
     build: {
       watch: {},
       minify: false,
