@@ -113,14 +113,14 @@ defineProps<ButtonProps>()
     write('src/index.ts', `export { default as Button } from './Button.vue'\n`)
 
     const watcher = await startWatch()
-    expect(readProps()).toEqual(['label'])
+    expect(readProps()).toStrictEqual(['label'])
 
     await editAndRebuild(
       watcher,
       'src/types.ts',
       `export interface ButtonProps {\n  label: string\n  size: number\n}\n`,
     )
-    expect(readProps()).toEqual(['label', 'size'])
+    expect(readProps()).toStrictEqual(['label', 'size'])
   })
 
   it('updates the props when the type file is also part of the module graph', async () => {
@@ -130,14 +130,14 @@ defineProps<ButtonProps>()
     )
 
     const watcher = await startWatch()
-    expect(readProps()).toEqual(['label'])
+    expect(readProps()).toStrictEqual(['label'])
 
     await editAndRebuild(
       watcher,
       'src/types.ts',
       `export interface ButtonProps {\n  label: string\n  size: number\n}\n`,
     )
-    expect(readProps()).toEqual(['label', 'size'])
+    expect(readProps()).toStrictEqual(['label', 'size'])
   })
 
   it('follows types that are imported by the type file', async () => {
@@ -149,13 +149,13 @@ defineProps<ButtonProps>()
     )
 
     const watcher = await startWatch()
-    expect(readProps()).toEqual(['label'])
+    expect(readProps()).toStrictEqual(['label'])
 
     await editAndRebuild(
       watcher,
       'src/base.ts',
       `export interface BaseProps {\n  label: string\n  size: number\n}\n`,
     )
-    expect(readProps()).toEqual(['label', 'size'])
+    expect(readProps()).toStrictEqual(['label', 'size'])
   })
 })
