@@ -1,3 +1,12 @@
+## <small>[6.1.1](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.1.0...plugin-vue%406.1.1) (2026-12-02)</small>
+### Bug Fixes
+
+* **plugin-vue:** check `server.fs` before loading a file ([#897](https://github.com/vitejs/vite-plugin-vue/issues/897)) ([b6c53c3](https://github.com/vitejs/vite-plugin-vue/commit/b6c53c39e36fe91b3b2dc777fa266543fee50864))
+
+### Miscellaneous Chores
+
+* fix lockfile ([#895](https://github.com/vitejs/vite-plugin-vue/issues/895)) ([5dc50a7](https://github.com/vitejs/vite-plugin-vue/commit/5dc50a716632806dc76f32bc075a00983b07bd28))
+
 ## [6.1.0](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.11...plugin-vue%406.1.0) (2026-12-01)
 ### Features
 
