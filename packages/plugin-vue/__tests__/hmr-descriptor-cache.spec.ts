@@ -71,7 +71,7 @@ describe('HMR descriptor cache', () => {
     )
 
     const parsedSources = parse.mock.calls.map(([code]) => code)
-    expect(parsedSources).toEqual([transformedSource])
+    expect(parsedSources).toStrictEqual([transformedSource])
   })
 
   it('populates the cache when a dev server is present', async () => {

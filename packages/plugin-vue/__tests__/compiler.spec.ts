@@ -33,7 +33,7 @@ describe('compiler initialization', () => {
       },
     )
 
-    expect(errors).toEqual([])
+    expect(errors).toStrictEqual([])
     expect(descriptor.scriptSetup?.content).toBe('const { t } = useI18n()')
     expect(descriptor.template?.content).toBe('{{ t("hello") }}')
   })

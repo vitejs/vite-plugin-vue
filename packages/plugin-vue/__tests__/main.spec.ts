@@ -28,7 +28,7 @@ describe('transformMain', () => {
       const warnOnInterpolation: NonNullable<
         compiler.CompilerOptions['nodeTransforms']
       >[number] = (node, context) => {
-        if (node.type === 5) {
+        if ((node.type as number) === 5) {
           context.onWarn(
             Object.assign(new SyntaxError('custom warning'), {
               code: 0,

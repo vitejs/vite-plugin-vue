@@ -299,7 +299,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       const parseDefine = (v: unknown) => {
         try {
           return typeof v === 'string' ? JSON.parse(v) : v
-        } catch (err) {
+        } catch {
           return v
         }
       }
@@ -324,7 +324,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
             false,
         },
         ssr: {
-          // @ts-ignore -- config.legacy.buildSsrCjsExternalHeuristics will be removed in Vite 5
+          // @ts-expect-error -- config.legacy.buildSsrCjsExternalHeuristics will be removed in Vite 5
           external: config.legacy?.buildSsrCjsExternalHeuristics
             ? ['vue', '@vue/server-renderer']
             : [],
@@ -359,8 +359,8 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       config.logger.warn = (...args) => {
         const msg = args[0]
         if (
-          msg.match(
-            /\[lightningcss\] '(deep|slotted|global)' is not recognized as a valid pseudo-/,
+          /\[lightningcss\] '(?:deep|slotted|global)' is not recognized as a valid pseudo-/.test(
+            msg,
           )
         ) {
           return
