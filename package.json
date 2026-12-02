@@ -41,7 +41,7 @@
     "@types/convert-source-map": "^2.0.3",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^24.19.4",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.0-beta",
     "@vitejs/release-scripts": "^1.10.0",
     "eslint-plugin-regexp": "^3.3.3",
     "fs-extra": "^11.4.1",
