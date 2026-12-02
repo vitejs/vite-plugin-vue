@@ -444,6 +444,13 @@ async function genScriptCode(
   let scriptCode = `const ${scriptIdentifier} = { ${vaporFlag} }`
   let map: RawSourceMap | undefined
 
+  if (script?.deps && !options.devServer) {
+    // files that are only imported for their types are not part of the module
+    // graph, so `build --watch` would not rebuild when they change
+    for (const dep of script.deps) {
+      pluginContext.addWatchFile(dep)
+    }
+  }
   if (script) {
     // If the script is js/ts and has no external src, it can be directly placed
     // in the main module.

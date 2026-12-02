@@ -138,7 +138,8 @@ export function resolveScript(
     return { error, warnings }
   }
 
-  if (!options.isProduction && script?.deps) {
+  // tracked in build as well, `build --watch` needs it to invalidate the script
+  if (script?.deps) {
     for (const [key, sfcs] of typeDepToSFCMap) {
       if (sfcs.has(descriptor.filename) && !script.deps.includes(key)) {
         sfcs.delete(descriptor.filename)
