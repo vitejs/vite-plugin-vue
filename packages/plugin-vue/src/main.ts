@@ -290,7 +290,6 @@ export async function transformMain(
     emptyScriptLangRE.exec(code)?.[1]
 
   if (lang && /tsx?$/.test(lang)) {
-    // @ts-expect-error Rolldown-specific
     const { transformWithOxc } = await import('vite')
     if (transformWithOxc) {
       const { code, map } = await transformWithOxc(
@@ -299,7 +298,6 @@ export async function transformMain(
         {
           // #430 support decorators in .vue file
           // target can be overridden by oxc config target
-          // @ts-expect-error Rolldown-specific
           ...options.devServer?.config.oxc,
           lang: 'ts',
           sourcemap: options.sourceMap,

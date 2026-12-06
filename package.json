@@ -23,7 +23,7 @@
     "postinstall": "simple-git-hooks",
     "format": "oxfmt",
     "lint": "oxlint",
-    "typecheck": "tsc -p scripts --noEmit && tsc -p playground --noEmit",
+    "typecheck": "tsc -p scripts --noEmit && tsc -p playground --noEmit && tsc -p packages/plugin-vue --noEmit --skipLibCheck && tsc -p packages/plugin-vue-jsx --noEmit --skipLibCheck",
     "test": "pnpm test-unit && pnpm test-serve && pnpm test-build",
     "test-unit": "vitest run",
     "test-serve": "vitest run -c vitest.config.e2e.ts",
