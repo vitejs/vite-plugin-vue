@@ -446,7 +446,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           if (query.src) {
             assertFileLoadingAllowed(
               options.value,
-              this.environment.config,
+              this.environment?.config,
               filename,
             )
             try {
@@ -462,7 +462,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           const descriptor = getDescriptor(
             filename,
             options.value,
-            this.environment.config,
+            this.environment?.config,
           )!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
@@ -519,7 +519,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           const descriptor: ExtendedSFCDescriptor = query.src
             ? getSrcDescriptor(filename, query) ||
               getTempSrcDescriptor(filename, query)
-            : getDescriptor(filename, options.value, this.environment.config)!
+            : getDescriptor(filename, options.value, this.environment?.config)!
 
           if (query.src) {
             this.addWatchFile(filename)
