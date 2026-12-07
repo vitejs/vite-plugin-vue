@@ -596,6 +596,16 @@ importers:
         specifier: workspace:*
         version: link:../../packages/plugin-vue
 
+  playground/vue-oxc-jsx-refresh:
+    dependencies:
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.46(typescript@6.0.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: workspace:*
+        version: link:../../packages/plugin-vue
+
   playground/vue-server-origin:
     dependencies:
       vue:
