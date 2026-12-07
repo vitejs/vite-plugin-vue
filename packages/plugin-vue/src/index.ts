@@ -23,7 +23,12 @@ import {
   getSrcDescriptor,
   getTempSrcDescriptor,
 } from './utils/descriptorCache'
-import { clearScriptCache, resolveScriptBlock, typeDepToSFCMap } from './script'
+import {
+  clearScriptCache,
+  invalidateScript,
+  resolveScriptBlock,
+  typeDepToSFCMap,
+} from './script'
 import { transformMain } from './main'
 import { handleHotUpdate, handleTypeDepChange } from './handleHotUpdate'
 import { transformTemplateAsModule } from './template'
@@ -292,6 +297,32 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           customElementFilter.value(ctx.file),
           typeDepModules,
         )
+      }
+    },
+
+    watchChange(id) {
+      // the dev server goes through handleHotUpdate instead
+      if (options.value.devServer) return
+
+      const { compiler } = options.value
+      const file = normalizePath(id)
+      if (compiler?.invalidateTypeCache) {
+        compiler.invalidateTypeCache(file)
+      }
+
+      const sfcs = typeDepToSFCMap.get(file)
+      if (!sfcs) return
+      for (const sfc of sfcs) {
+        invalidateScript(sfc)
+      }
+      if (compiler?.invalidateTypeCache) {
+        // the other type deps of these SFCs may have cached types that were
+        // resolved from the changed file, e.g. an interface extending from it
+        for (const [dep, depSfcs] of typeDepToSFCMap) {
+          if (dep !== file && [...depSfcs].some((sfc) => sfcs.has(sfc))) {
+            compiler.invalidateTypeCache(dep)
+          }
+        }
       }
     },
 
