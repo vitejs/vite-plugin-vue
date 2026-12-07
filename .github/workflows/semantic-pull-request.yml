@@ -1,12 +1,10 @@
 name: Semantic Pull Request
 
 on:
-  # zizmor: ignore[dangerous-triggers]
-  # SAFETY: pull_request_target is used here because:
-  # - The workflow does NOT check out PR code
-  # - Only PR title is read
-  # - No PR-supplied code is executed
-  pull_request_target:
+  # `pull_request_target` is blocked by default in public repositories, and
+  # this workflow only reads the PR title, for which the read-only token of
+  # `pull_request` is enough, even for PRs from forks.
+  pull_request:
     types:
       - opened
       - edited
