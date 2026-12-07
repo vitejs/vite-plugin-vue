@@ -596,7 +596,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/plugin-vue
 
-  playground/vue-refresh-bug:
+  playground/vue-oxc-jsx-refresh:
     dependencies:
       vue:
         specifier: 'catalog:'
