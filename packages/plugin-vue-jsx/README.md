@@ -90,6 +90,10 @@ export const Foo = defineComponent({})
 const Bar = defineComponent({ render() { return <div>Test</div> }})
 export { Bar }
 
+// named exports placed before the variable declaration: ok
+export { Qux }
+const Qux = defineComponent({ render() { return <div>Test</div> }})
+
 // default export call: ok
 export default defineComponent({ render() { return <div>Test</div> }})
 

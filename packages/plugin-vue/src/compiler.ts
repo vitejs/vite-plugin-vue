@@ -3,12 +3,6 @@ declare module 'vue/compiler-sfc' {
   interface SFCDescriptor {
     id: string
   }
-
-  // TODO: remove once Vue 3.6 is officially released and stable compiler-sfc
-  // types include `multiRoot`.
-  interface SFCTemplateCompileResults {
-    multiRoot?: boolean
-  }
 }
 
 import { createRequire } from 'node:module'
@@ -42,5 +36,5 @@ function tryRequire(id: string, from?: string) {
     return from
       ? _require(_require.resolve(id, { paths: [from] }))
       : _require(id)
-  } catch (e) {}
+  } catch {}
 }

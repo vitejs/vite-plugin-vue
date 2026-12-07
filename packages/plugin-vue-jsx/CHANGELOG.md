@@ -1,3 +1,11 @@
+## <small>[5.1.7](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue-jsx%405.1.6...plugin-vue-jsx%405.1.7) (2026-12-01)</small>
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#811](https://github.com/vitejs/vite-plugin-vue/issues/811)) ([28d6889](https://github.com/vitejs/vite-plugin-vue/commit/28d6889104e76c8f420910bee6d17a081b130f1d))
+* **deps:** update all non-major dependencies ([#812](https://github.com/vitejs/vite-plugin-vue/issues/812)) ([b2b559d](https://github.com/vitejs/vite-plugin-vue/commit/b2b559dd01b245be5b09c954ac112833d16c3b8b))
+* **deps:** update all non-major dependencies ([#826](https://github.com/vitejs/vite-plugin-vue/issues/826)) ([ae1043f](https://github.com/vitejs/vite-plugin-vue/commit/ae1043f56bb0ae785f9350ab49c5fd05adf26be1))
+* **plugin-vue-jsx:** detect HMR components exported before their declaration (fix [#687](https://github.com/vitejs/vite-plugin-vue/issues/687)) ([#885](https://github.com/vitejs/vite-plugin-vue/issues/885)) ([11e04ca](https://github.com/vitejs/vite-plugin-vue/commit/11e04ca12e4ce74d4c7b86be2b8364676adcede2))
+
 ## <small>[5.1.6](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue-jsx@5.1.5...plugin-vue-jsx@5.1.6) (2026-06-23)</small>
 ### Bug Fixes
 

@@ -24,7 +24,7 @@ import { beforeAll } from 'vitest'
 
 // #region env
 
-export const workspaceRoot = resolve(__dirname, '../')
+export const workspaceRoot = resolve(import.meta.dirname, '../')
 
 export const isBuild = !!process.env.VITE_TEST_BUILD
 export const isServe = !isBuild
@@ -262,9 +262,9 @@ export async function startDefaultServe(): Promise<void> {
       watcher = rollupOutput as Rollup.RollupWatcher
       await notifyRebuildComplete(watcher)
     }
-    // @ts-ignore
+    // @ts-expect-error -- custom test hook
     if (config && config.__test__) {
-      // @ts-ignore
+      // @ts-expect-error -- custom test hook
       config.__test__()
     }
     const _nodeEnv = process.env.NODE_ENV

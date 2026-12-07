@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import type { ModuleNode, Plugin, ViteDevServer } from 'vite'
+import type { ModuleNode, Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import { createFilter, normalizePath } from 'vite'
 import type {
   SFCBlock,
@@ -16,13 +16,14 @@ import {
 import { version } from '../package.json'
 import { resolveCompiler } from './compiler'
 import { parseVueRequest } from './utils/query'
+import { assertFileLoadingAllowed } from './utils/fsServe'
 import {
   type ExtendedSFCDescriptor,
   getDescriptor,
   getSrcDescriptor,
   getTempSrcDescriptor,
 } from './utils/descriptorCache'
-import { clearScriptCache, resolveScript, typeDepToSFCMap } from './script'
+import { clearScriptCache, resolveScriptBlock, typeDepToSFCMap } from './script'
 import { transformMain } from './main'
 import { handleHotUpdate, handleTypeDepChange } from './handleHotUpdate'
 import { transformTemplateAsModule } from './template'
@@ -123,6 +124,14 @@ export interface Options {
      */
     customElement?: boolean | string | RegExp | (string | RegExp)[]
     /**
+     * Force all <script setup> Vue SFC (`.vue`) files to compile in Vapor mode.
+     * When enabled, this acts as a plugin-level fallback for SFCs without the
+     * per-file `vapor` marker.
+     * - Available in Vue 3.6 and later.
+     * - **default:** `false`
+     */
+    vapor?: boolean
+    /**
      * Set to `false` to disable Options API support and allow related code in
      * Vue core to be dropped via dead-code elimination in production builds,
      * resulting in smaller bundles.
@@ -172,6 +181,7 @@ export interface ResolvedOptions extends Omit<Options, 'include' | 'exclude'> {
   sourceMap: boolean
   cssDevSourcemap: boolean
   devServer?: ViteDevServer
+  viteConfig?: ResolvedConfig
   devToolsEnabled?: boolean
 }
 
@@ -194,7 +204,9 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
 
   const options = shallowRef<ResolvedOptions>({
     isProduction: process.env.NODE_ENV === 'production',
-    compiler: null as any, // to be set in buildStart
+    // Initialized in configResolved for Vite integrations during warmup (#474).
+    // Standalone Rollup/Rolldown skip that hook and initialize it in buildStart.
+    compiler: null as any,
     customElement: /\.ce\.vue$/,
     ...rawOptions,
     root: process.cwd(),
@@ -210,7 +222,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
   const filter = computed(() => createFilter(include.value, exclude.value))
   const customElementFilter = computed(() => {
     const customElement =
-      options.value.features?.customElement || options.value.customElement
+      options.value.features?.customElement ?? options.value.customElement
     return typeof customElement === 'boolean'
       ? () => customElement
       : createFilter(customElement)
@@ -287,7 +299,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       const parseDefine = (v: unknown) => {
         try {
           return typeof v === 'string' ? JSON.parse(v) : v
-        } catch (err) {
+        } catch {
           return v
         }
       }
@@ -312,7 +324,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
             false,
         },
         ssr: {
-          // @ts-ignore -- config.legacy.buildSsrCjsExternalHeuristics will be removed in Vite 5
+          // @ts-expect-error -- config.legacy.buildSsrCjsExternalHeuristics will be removed in Vite 5
           external: config.legacy?.buildSsrCjsExternalHeuristics
             ? ['vue', '@vue/server-renderer']
             : [],
@@ -321,11 +333,20 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
     },
 
     configResolved(config) {
+      const { compiler, ...rest } = options.value
+
+      // `dev.sourcemap` exists in Vite 8.4+
+      const devSourcemap = config.dev?.sourcemap
+      const devSourcemapCss =
+        typeof devSourcemap === 'object' ? devSourcemap.css : devSourcemap
+
       options.value = {
-        ...options.value,
+        compiler: compiler ?? resolveCompiler(config.root),
+        ...rest,
         root: config.root,
+        viteConfig: config,
         sourceMap: config.command === 'build' ? !!config.build.sourcemap : true,
-        cssDevSourcemap: config.css?.devSourcemap ?? false,
+        cssDevSourcemap: devSourcemapCss ?? config.css?.devSourcemap ?? false,
         isProduction: config.isProduction,
         devToolsEnabled: !!(
           options.value.features?.prodDevtools ||
@@ -338,8 +359,8 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       config.logger.warn = (...args) => {
         const msg = args[0]
         if (
-          msg.match(
-            /\[lightningcss\] '(deep|slotted|global)' is not recognized as a valid pseudo-/,
+          /\[lightningcss\] '(?:deep|slotted|global)' is not recognized as a valid pseudo-/.test(
+            msg,
           )
         ) {
           return
@@ -423,13 +444,30 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
           if (query.src) {
-            return fs.readFileSync(filename, 'utf-8')
+            assertFileLoadingAllowed(
+              options.value,
+              this.environment.config,
+              filename,
+            )
+            try {
+              return fs.readFileSync(filename, 'utf-8')
+            } catch (error) {
+              const owner = getSrcDescriptor(filename, query)?.filename
+              const suffix = owner ? ` imported by ${owner}` : ''
+              throw this.error(
+                `Failed to load ${query.type || 'block'} src "${filename}"${suffix}: ${error instanceof Error ? error.message : String(error)}`,
+              )
+            }
           }
-          const descriptor = getDescriptor(filename, options.value)!
+          const descriptor = getDescriptor(
+            filename,
+            options.value,
+            this.environment.config,
+          )!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
             // handle <script> + <script setup> merge via compileScript()
-            block = resolveScript(
+            block = resolveScriptBlock(
               descriptor,
               options.value,
               ssr,
@@ -481,7 +519,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           const descriptor: ExtendedSFCDescriptor = query.src
             ? getSrcDescriptor(filename, query) ||
               getTempSrcDescriptor(filename, query)
-            : getDescriptor(filename, options.value)!
+            : getDescriptor(filename, options.value, this.environment.config)!
 
           if (query.src) {
             this.addWatchFile(filename)

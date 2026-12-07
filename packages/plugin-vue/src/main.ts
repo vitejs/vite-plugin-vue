@@ -1,6 +1,11 @@
 import path from 'node:path'
 import fs from 'node:fs'
-import type { SFCBlock, SFCDescriptor } from 'vue/compiler-sfc'
+import type {
+  CompilerError,
+  SFCBlock,
+  SFCDescriptor,
+  SFCScriptBlock,
+} from 'vue/compiler-sfc'
 import type { RawSourceMap } from 'source-map-js'
 import type { EncodedSourceMap as TraceEncodedSourceMap } from '@jridgewell/trace-mapping'
 import { TraceMap, eachMapping } from '@jridgewell/trace-mapping'
@@ -20,11 +25,16 @@ import {
   resolveScript,
   scriptIdentifier,
 } from './script'
+import type { TemplateWarning } from './script'
 import { transformTemplateInMain } from './template'
 import { isEqualBlock, isOnlyTemplateChanged } from './handleHotUpdate'
 import { createRollupError } from './utils/error'
 import { EXPORT_HELPER_ID } from './helper'
+import { isVaporMode } from './utils/vapor'
 import type { ResolvedOptions } from './index'
+
+const emptyScriptLangRE =
+  /<script[^>]*\slang\s*=\s*["']?(tsx?)\b[^>]*?(?:\/>|>\s*<\/script\s*>)/
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export async function transformMain(
@@ -40,11 +50,14 @@ export async function transformMain(
   const prevDescriptor = getPrevDescriptor(filename)
   const { descriptor, errors } = createDescriptor(filename, code, options)
 
-  if (fs.existsSync(filename)) {
+  // only when a dev server exists: `hmrCache` is read by handleHotUpdate() alone, which
+  // never runs on a build, and both caches live until the process exits
+  if (devServer && fs.existsSync(filename)) {
     // populate descriptor cache for HMR if it's not set yet
     getDescriptor(
       filename,
       options,
+      pluginContext.environment.config,
       true,
       true,
       // for vue files, create descriptor from fs read to be consistent with
@@ -67,36 +80,36 @@ export async function transformMain(
   // feature information
   const attachedProps: [string, string][] = []
   const hasScoped = descriptor.styles.some((s) => s.scoped)
-  // @ts-expect-error TODO remove when 3.6 is out
-  const isTemplateOnlyVapor =
-    !descriptor.script && !descriptor.scriptSetup && descriptor.vapor
 
   // script
+  const resolved = resolveScript(descriptor, options, ssr, customElement)
+  if (resolved) {
+    for (const warning of resolved.warnings) {
+      pluginContext.warn(formatTemplateWarning(warning, descriptor, options))
+    }
+    if ('error' in resolved) {
+      const error = resolved.error as CompilerError | undefined
+      if (error?.loc?.start) {
+        pluginContext.error(createRollupError(descriptor.filename, error))
+      }
+      throw error
+    }
+  }
   const { code: scriptCode, map: scriptMap } = await genScriptCode(
     descriptor,
     options,
     pluginContext,
-    ssr,
-    customElement,
+    resolved?.script,
   )
 
   // template
   const hasTemplateImport =
     descriptor.template && !isUseInlineTemplate(descriptor, options)
-  const isTemplateInlined =
-    !!descriptor.template &&
-    (!descriptor.template.lang || descriptor.template.lang === 'html') &&
-    !descriptor.template.src
 
   let templateCode = ''
   let templateMap: RawSourceMap | undefined = undefined
-  let templateMultiRoot: boolean | undefined
   if (hasTemplateImport) {
-    ;({
-      code: templateCode,
-      map: templateMap,
-      multiRoot: templateMultiRoot,
-    } = await genTemplateCode(
+    ;({ code: templateCode, map: templateMap } = await genTemplateCode(
       descriptor,
       options,
       pluginContext,
@@ -134,11 +147,6 @@ export async function transformMain(
   const output: string[] = [
     scriptCode,
     templateCode,
-    isTemplateOnlyVapor
-      ? `${scriptIdentifier}.__multiRoot = ${
-          isTemplateInlined ? templateMultiRoot : '_sfc_multiRoot'
-        }`
-      : '',
     stylesCode,
     customBlocksCode,
   ]
@@ -274,14 +282,15 @@ export async function transformMain(
 
   // handle TS transpilation
   let resolvedCode = output.join('\n')
-  const lang = descriptor.scriptSetup?.lang || descriptor.script?.lang
+  const lang =
+    descriptor.scriptSetup?.lang ||
+    descriptor.script?.lang ||
+    // the SFC parser discards empty script blocks, but their lang still
+    // applies to the code generated from the template
+    emptyScriptLangRE.exec(code)?.[1]
 
-  if (
-    lang &&
-    /tsx?$/.test(lang) &&
-    !descriptor.script?.src // only normal script can have src
-  ) {
-    // @ts-ignore Rolldown-specific
+  if (lang && /tsx?$/.test(lang)) {
+    // @ts-expect-error Rolldown-specific
     const { transformWithOxc } = await import('vite')
     if (transformWithOxc) {
       const { code, map } = await transformWithOxc(
@@ -290,7 +299,7 @@ export async function transformMain(
         {
           // #430 support decorators in .vue file
           // target can be overridden by oxc config target
-          // @ts-ignore Rolldown-specific
+          // @ts-expect-error Rolldown-specific
           ...options.devServer?.config.oxc,
           jsx: {
             ...options.devServer?.config.oxc?.jsx,
@@ -300,6 +309,9 @@ export async function transformMain(
           sourcemap: options.sourceMap,
         },
         resolvedMap,
+        // so that the `tsconfig` option of Vite is respected
+        options.viteConfig,
+        options.devServer?.watcher,
       )
       resolvedCode = code
       resolvedMap = resolvedMap ? (map as any) : resolvedMap
@@ -345,19 +357,15 @@ async function genTemplateCode(
 ): Promise<{
   code: string
   map?: RawSourceMap
-  multiRoot?: boolean
 }> {
   const template = descriptor.template!
   const hasScoped = descriptor.styles.some((style) => style.scoped)
-  // @ts-expect-error TODO remove when 3.6 is out
-  const needsMultiRoot =
-    !descriptor.script && !descriptor.scriptSetup && descriptor.vapor
 
   // If the template is not using pre-processor AND is not using external src,
   // compile and inline it directly in the main module. When served in vite this
   // saves an extra request per SFC which can improve load performance.
   if ((!template.lang || template.lang === 'html') && !template.src) {
-    const result = transformTemplateInMain(
+    return transformTemplateInMain(
       template.content,
       descriptor,
       options,
@@ -365,10 +373,6 @@ async function genTemplateCode(
       ssr,
       customElement,
     )
-    return {
-      ...result,
-      multiRoot: needsMultiRoot ? result.multiRoot : undefined,
-    }
   } else {
     if (template.src) {
       await linkSrcToDescriptor(
@@ -390,30 +394,60 @@ async function genTemplateCode(
     const request = JSON.stringify(src + query)
     const renderFnName = ssr ? 'ssrRender' : 'render'
     return {
-      code: `import { ${renderFnName} as _sfc_${renderFnName}${
-        needsMultiRoot ? ', multiRoot as _sfc_multiRoot' : ''
-      } } from ${request}`,
+      code: `import { ${renderFnName} as _sfc_${renderFnName} } from ${request}`,
       map: undefined,
     }
   }
+}
+
+function formatTemplateWarning(
+  { message, loc, source }: TemplateWarning,
+  descriptor: SFCDescriptor,
+  options: ResolvedOptions,
+): Rollup.RollupLog {
+  const id = descriptor.filename
+  const log: Rollup.RollupLog = { id, message }
+  if (loc) {
+    const { start, end } = loc
+    const templateStart =
+      source === descriptor.template?.content
+        ? descriptor.template.loc.start
+        : undefined
+    const offset = templateStart?.offset ?? 0
+    // Include the code frame in the message so Vite displays it during builds.
+    log.message += `\n${options.compiler.generateCodeFrame(
+      templateStart ? descriptor.source : source,
+      offset + start.offset,
+      offset + end.offset,
+    )}`
+
+    if (source === descriptor.source) {
+      log.loc = { file: id, line: start.line, column: start.column - 1 }
+    } else if (templateStart) {
+      log.loc = {
+        file: id,
+        line: templateStart.line + start.line - 1,
+        column:
+          start.column - 1 + (start.line === 1 ? templateStart.column - 1 : 0),
+      }
+    }
+  }
+  return log
 }
 
 async function genScriptCode(
   descriptor: SFCDescriptor,
   options: ResolvedOptions,
   pluginContext: Rollup.PluginContext,
-  ssr: boolean,
-  customElement: boolean,
+  script: SFCScriptBlock | undefined,
 ): Promise<{
   code: string
   map: RawSourceMap | undefined
 }> {
-  // @ts-expect-error TODO remove when 3.6 is out
-  const vaporFlag = descriptor.vapor ? '__vapor: true' : ''
+  const vaporFlag = isVaporMode(descriptor, options) ? '__vapor: true' : ''
   let scriptCode = `const ${scriptIdentifier} = { ${vaporFlag} }`
   let map: RawSourceMap | undefined
 
-  const script = resolveScript(descriptor, options, ssr, customElement)
   if (script) {
     // If the script is js/ts and has no external src, it can be directly placed
     // in the main module.

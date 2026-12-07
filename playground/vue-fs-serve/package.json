@@ -1,0 +1,20 @@
+{
+  "name": "@vitejs/test-vue-fs-serve",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite root",
+    "build": "vite build root",
+    "debug": "node --inspect-brk vite",
+    "preview": "vite preview root"
+  },
+  "dependencies": {
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@types/escape-html": "^1.0.4",
+    "@vitejs/plugin-vue": "workspace:*",
+    "escape-html": "^1.0.3"
+  }
+}

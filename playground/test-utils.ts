@@ -5,11 +5,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import colors from 'css-color-names'
 import type { ConsoleMessage, ElementHandle } from 'playwright-chromium'
+import type { Result as TinyExecResult } from 'tinyexec'
+import { xSync } from 'tinyexec'
 import type { Manifest } from 'vite'
 import { normalizePath } from 'vite'
 import { fromComment } from 'convert-source-map'
 import { expect } from 'vitest'
-import type { ResultPromise as ExecaResultPromise } from 'execa'
 import { isWindows, page, testDir } from './vitestSetup'
 
 export * from './vitestSetup'
@@ -245,7 +246,7 @@ async function untilBrowserLog(
 
 export const extractSourcemap = (content: string): any => {
   const lines = content.trim().split('\n')
-  return fromComment(lines[lines.length - 1]).toObject()
+  return fromComment(lines.at(-1)!).toObject()
 }
 
 export const formatSourcemapForSnapshot = (map: any): any => {
@@ -260,16 +261,18 @@ export const formatSourcemapForSnapshot = (map: any): any => {
 
 // helper function to kill process, uses taskkill on windows to ensure child process is killed too
 export async function killProcess(
-  serverProcess: ExecaResultPromise,
+  serverProcess: TinyExecResult,
 ): Promise<void> {
   if (isWindows) {
     try {
-      const { execaCommandSync } = await import('execa')
-      execaCommandSync(`taskkill /pid ${serverProcess.pid} /T /F`)
+      xSync('taskkill', ['/pid', `${serverProcess.pid}`, '/T', '/F'], {
+        throwOnError: true,
+      })
     } catch (e) {
       console.error('failed to taskkill:', e)
     }
-  } else {
-    serverProcess.kill('SIGTERM')
+  } else if (serverProcess.kill('SIGTERM')) {
+    const forceKillTimer = setTimeout(() => serverProcess.kill('SIGKILL'), 3000)
+    serverProcess.process?.once('exit', () => clearTimeout(forceKillTimer))
   }
 }

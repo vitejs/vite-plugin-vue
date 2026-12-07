@@ -8,6 +8,7 @@
   <div class="hmr-tsx-block">
     <HmrTsx />
   </div>
+  <HmrScriptRevert />
   <HmrCircularReference name="test" />
   <TypeProps msg="msg" bar="bar" :id="123" />
   <TypePropsTsx msg="msg" bar="bar" />
@@ -19,6 +20,7 @@
   <Assets />
   <CustomBlock />
   <SrcImport />
+  <SrcImportTs />
   <ExternalSrcImport />
   <Slotted>
     <div class="slotted">this should be red</div>
@@ -39,12 +41,16 @@
   <ParserOptions />
   <ExportTypeProps1 msg="msg" />
   <ExportTypeProps2 msg="msg" />
+  <EmptyScriptSetupTs />
+  <EmptyScriptSetupTsSpaced />
+  <SelfClosingScriptSetupTs />
 </template>
 
 <script setup lang="ts">
-import { version, defineAsyncComponent } from 'vue'
+import { version, defineAsyncComponent, ref } from 'vue'
 import Hmr from './Hmr.vue'
 import HmrTsx from './HmrTsx.vue'
+import HmrScriptRevert from './HmrScriptRevert.vue'
 import WithQuery from './WithQuery.vue?with-query'
 import Syntax from './Syntax.vue'
 import PreProcessors from './PreProcessors.vue'
@@ -53,6 +59,7 @@ import CssModules from './CssModules.vue'
 import Assets from './Assets.vue'
 import CustomBlock from './CustomBlock.vue'
 import SrcImport from './src-import/SrcImport.vue'
+import SrcImportTs from './src-import/SrcImportTs.vue'
 import ExternalSrcImport from '#external/src-import/SrcImport.vue'
 import Slotted from './Slotted.vue'
 import ScanDep from './ScanDep.vue'
@@ -60,7 +67,6 @@ import TsImport from './TsImport.vue'
 import AsyncComponent from './AsyncComponent.vue'
 import SetupImportTemplate from './setup-import-template/SetupImportTemplate.vue'
 import WorkerTest from './worker.vue'
-import { ref } from 'vue'
 import Url from './Url.vue'
 import TypeProps from './TypeProps.vue'
 import TypePropsTsx from './TypePropsTsx.vue'
@@ -79,6 +85,9 @@ function foo() {
 
 import ExportTypeProps1 from './ExportTypeProps1.vue'
 import ExportTypeProps2 from './ExportTypeProps2.vue'
+import EmptyScriptSetupTs from './EmptyScriptSetupTs.vue'
+import EmptyScriptSetupTsSpaced from './EmptyScriptSetupTsSpaced.vue'
+import SelfClosingScriptSetupTs from './SelfClosingScriptSetupTs.vue'
 
 const TsGeneric = defineAsyncComponent(() => import('./TsGeneric.vue'))
 

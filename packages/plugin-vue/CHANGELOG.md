@@ -1,3 +1,74 @@
+## <small>[6.1.1](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.1.0...plugin-vue%406.1.1) (2026-12-02)</small>
+### Bug Fixes
+
+* **plugin-vue:** check `server.fs` before loading a file ([#897](https://github.com/vitejs/vite-plugin-vue/issues/897)) ([b6c53c3](https://github.com/vitejs/vite-plugin-vue/commit/b6c53c39e36fe91b3b2dc777fa266543fee50864))
+
+### Miscellaneous Chores
+
+* fix lockfile ([#895](https://github.com/vitejs/vite-plugin-vue/issues/895)) ([5dc50a7](https://github.com/vitejs/vite-plugin-vue/commit/5dc50a716632806dc76f32bc075a00983b07bd28))
+
+## [6.1.0](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.11...plugin-vue%406.1.0) (2026-12-01)
+### Features
+
+* **plugin-vue:** improve missing Vue SFC style src errors ([#883](https://github.com/vitejs/vite-plugin-vue/issues/883)) ([df28182](https://github.com/vitejs/vite-plugin-vue/commit/df281823472e640679caa7dbe79988199a23a705))
+* **plugin-vue:** respect `dev.sourcemap.css` ([#887](https://github.com/vitejs/vite-plugin-vue/issues/887)) ([9ce1753](https://github.com/vitejs/vite-plugin-vue/commit/9ce17539a877e5c8429beab1f69d29621686b507))
+* **plugin-vue:** respect Vite's `tsconfig` option when compiling SFC TypeScript ([#856](https://github.com/vitejs/vite-plugin-vue/issues/856)) ([18708c9](https://github.com/vitejs/vite-plugin-vue/commit/18708c9c5e4d8f6e4d37c46ac54e113265fb28c5))
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#826](https://github.com/vitejs/vite-plugin-vue/issues/826)) ([ae1043f](https://github.com/vitejs/vite-plugin-vue/commit/ae1043f56bb0ae785f9350ab49c5fd05adf26be1))
+* **plugin-vue:** forward inline template warnings to the plugin context ([#869](https://github.com/vitejs/vite-plugin-vue/issues/869)) ([668685d](https://github.com/vitejs/vite-plugin-vue/commit/668685ddb6aa526d3723d141dbb7c03bf2cbd3db))
+* **plugin-vue:** normalize inline template error locations ([#868](https://github.com/vitejs/vite-plugin-vue/issues/868)) ([085ddf0](https://github.com/vitejs/vite-plugin-vue/commit/085ddf098a9ac7f3ae0ec39ac7fb00aa3c13ddf9))
+* **plugin-vue:** respect `features.customElement: false` ([#865](https://github.com/vitejs/vite-plugin-vue/issues/865)) ([3496bac](https://github.com/vitejs/vite-plugin-vue/commit/3496bac0bd2ff63244fc3f66b17092fccc0b001f))
+* **plugin-vue:** transpile template TypeScript with external scripts ([#864](https://github.com/vitejs/vite-plugin-vue/issues/864)) ([dc2dc0b](https://github.com/vitejs/vite-plugin-vue/commit/dc2dc0be24470eb4158f08096a7a1c7f1585e74e))
+
+### Performance Improvements
+
+* **plugin-vue:** don't build the HMR descriptor when there is no dev server ([#842](https://github.com/vitejs/vite-plugin-vue/issues/842)) ([c3019cc](https://github.com/vitejs/vite-plugin-vue/commit/c3019cc8f469cebdf06532dfb5d06c51ee740b4e))
+
+### Continuous Integration
+
+* run unit tests ([#880](https://github.com/vitejs/vite-plugin-vue/issues/880)) ([fbcfc9b](https://github.com/vitejs/vite-plugin-vue/commit/fbcfc9b41fef11ee72ce00172418614c8ad5e28c))
+
+## <small>[6.0.11](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.10...plugin-vue%406.0.11) (2026-11-12)</small>
+### Bug Fixes
+
+* **plugin-vue:** reload when a script edit is reverted after a template edit ([#849](https://github.com/vitejs/vite-plugin-vue/issues/849)) ([ee04334](https://github.com/vitejs/vite-plugin-vue/commit/ee04334aadbb8cfaa9a77ebc15bb8a270d012f95))
+
+### Code Refactoring
+
+* **plugin-vue:** remove the vapor __multiRoot marker ([#871](https://github.com/vitejs/vite-plugin-vue/issues/871)) ([64586b1](https://github.com/vitejs/vite-plugin-vue/commit/64586b175c3068c2c3e09db2c36a9d29cdb59d58))
+
+## <small>[6.0.10](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.9...plugin-vue%406.0.10) (2026-10-10)</small>
+### Bug Fixes
+
+* **plugin-vue:** compile transformed normal scripts outside vapor mode ([#857](https://github.com/vitejs/vite-plugin-vue/issues/857)) ([7b63e3c](https://github.com/vitejs/vite-plugin-vue/commit/7b63e3cac7430b855ae31545583015ebb125f8f2))
+* **plugin-vue:** correct AST reuse checks and allow Vue 3.6 RC ([ccc06dd](https://github.com/vitejs/vite-plugin-vue/commit/ccc06dd5813b3fcf9b226e9bd0c7ef6c5c082f82))
+
+### Documentation
+
+* **plugin-vue:** clarify compiler initialization hooks ([55d0cab](https://github.com/vitejs/vite-plugin-vue/commit/55d0cabf3cf2f6efad1193dba6464faf912b6ce2))
+
+## <small>[6.0.9](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.0.8...plugin-vue%406.0.9) (2026-09-14)</small>
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#812](https://github.com/vitejs/vite-plugin-vue/issues/812)) ([b2b559d](https://github.com/vitejs/vite-plugin-vue/commit/b2b559dd01b245be5b09c954ac112833d16c3b8b))
+* **plugin-vue:** initialize compiler correctly ([#475](https://github.com/vitejs/vite-plugin-vue/issues/475)) ([127b03f](https://github.com/vitejs/vite-plugin-vue/commit/127b03fea1581bf1e4118033dcafd58b0417f9bf))
+* **plugin-vue:** transpile TS in templates with empty script block ([#838](https://github.com/vitejs/vite-plugin-vue/issues/838)) ([189148e](https://github.com/vitejs/vite-plugin-vue/commit/189148e7c36d26941a046c45d2455ec1c1edf61e))
+
+### Miscellaneous Chores
+
+* **deps:** update dependency obug to v3 ([#846](https://github.com/vitejs/vite-plugin-vue/issues/846)) ([3180192](https://github.com/vitejs/vite-plugin-vue/commit/3180192830204b7b1bcaa2e07a410d51603b73e0))
+
+## <small>[6.0.8](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue@6.0.7...plugin-vue@6.0.8) (2026-07-14)</small>
+### Features
+
+* **plugin-vue:** add forced vapor mode option ([#766](https://github.com/vitejs/vite-plugin-vue/issues/766)) ([d59c3c0](https://github.com/vitejs/vite-plugin-vue/commit/d59c3c04b0c5cd920bab5f0f6000bedfef901e1c))
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#781](https://github.com/vitejs/vite-plugin-vue/issues/781)) ([d369e5a](https://github.com/vitejs/vite-plugin-vue/commit/d369e5a57592ed525c4da5ef0458cb89a6977ad2))
+
 ## <small>[6.0.7](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue@6.0.6...plugin-vue@6.0.7) (2026-05-15)</small>
 ### Features
 

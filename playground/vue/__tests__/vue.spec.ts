@@ -1,6 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { join } from 'node:path'
+import { normalizePath } from 'vite'
+import { describe, expect, onTestFinished, test } from 'vitest'
 import { version } from 'vue'
 import {
+  addFile,
   browserLogs,
   editFile,
   findAssetFile,
@@ -9,7 +12,11 @@ import {
   isBuild,
   isServe,
   page,
+  removeFile,
   serverLogs,
+  testDir,
+  viteServer,
+  viteTestUrl,
 } from '~utils'
 
 test('should render', async () => {
@@ -28,6 +35,12 @@ test('import with query should work', async () => {
 
 test('template/script latest syntax support', async () => {
   expect(await page.textContent('.syntax')).toBe('baz')
+})
+
+test('template ts syntax support with empty script setup', async () => {
+  expect(await page.textContent('.empty-script-setup-ts')).toBe('ok')
+  expect(await page.textContent('.empty-script-setup-ts-spaced')).toBe('ok')
+  expect(await page.textContent('.self-closing-script-setup-ts')).toBe('ok')
 })
 
 test('import ts with .js extension with lang="ts"', async () => {
@@ -267,9 +280,45 @@ describe.runIf(isServe)('hmr', () => {
       .poll(() => page.textContent('.hmr-circular-reference-inc'))
       .toMatch('count is 100')
   })
+
+  // https://github.com/vitejs/vite-plugin-vue/issues/837
+  test('should reload when script is reverted after a template edit', async () => {
+    const value = () => page.textContent('.hmr-script-revert-value')
+    expect(await value()).toBe('original')
+
+    // template edit + revert
+    editFile('HmrScriptRevert.vue', (code) =>
+      code.replace('HMR script revert<', 'HMR script revert edited<'),
+    )
+    await expect
+      .poll(() => page.textContent('h2.hmr-script-revert'))
+      .toMatch('HMR script revert edited')
+    editFile('HmrScriptRevert.vue', (code) =>
+      code.replace('HMR script revert edited<', 'HMR script revert<'),
+    )
+    await expect
+      .poll(() => page.textContent('h2.hmr-script-revert'))
+      .toBe('HMR script revert')
+
+    // script edit + byte-exact revert
+    editFile('HmrScriptRevert.vue', (code) =>
+      code.replace("'original'", "'changed'"),
+    )
+    await expect.poll(value).toBe('changed')
+    editFile('HmrScriptRevert.vue', (code) =>
+      code.replace("'changed'", "'original'"),
+    )
+    await expect.poll(value).toBe('original')
+  })
 })
 
 describe('src imports', () => {
+  test('template ts syntax with script src', async () => {
+    expect(await page.textContent('.src-imports-template-ts')).toBe(
+      'hello from external TS script!',
+    )
+  })
+
   test('script src with ts', async () => {
     expect(await page.textContent('.src-imports-script')).toMatch(
       'hello from script src',
@@ -490,3 +539,35 @@ test('scoped style should be tree-shakeable', async () => {
   const indexCss = findAssetFile(/index-[\w-]+\.css/)
   expect(indexCss).not.toContain('.tree-shake-scoped-style')
 })
+
+for (const scope of ['scoped', 'unscoped']) {
+  test.runIf(isServe)(
+    `reports the owning SFC for a missing ${scope} style src file`,
+    async () => {
+      const owner = `src-import/MissingStyleSrc-${scope}.vue`
+      const ownerPath = normalizePath(join(testDir, owner))
+      const stylePath = normalizePath(
+        join(testDir, 'src-import/missing-style-src.css'),
+      )
+      // Ignore this fixture so HMR can't reload the shared page during navigation.
+      viteServer.watcher.unwatch(ownerPath)
+      addFile(
+        owner,
+        `<template><div /></template>
+<style src="${stylePath}"${scope === 'scoped' ? ' scoped' : ''}></style>`,
+      )
+      onTestFinished(() => removeFile(owner))
+
+      await page.goto(
+        new URL('src-import/missing-style.html', viteTestUrl).href,
+      )
+      const logStart = serverLogs.length
+      await page.getByRole('button', { name: `Load ${scope} style` }).click()
+      await expect
+        .poll(() => serverLogs.slice(logStart).join('\n'))
+        .toContain(
+          `Failed to load style src "${stylePath}" imported by ${ownerPath}: ENOENT`,
+        )
+    },
+  )
+}

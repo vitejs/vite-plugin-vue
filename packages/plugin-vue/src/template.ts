@@ -7,8 +7,9 @@ import type {
   SFCTemplateCompileResults,
 } from 'vue/compiler-sfc'
 import type { Rollup } from 'vite'
-import { getResolvedScript, resolveScript } from './script'
+import { getResolvedScript, resolveScriptBlock } from './script'
 import { createRollupError } from './utils/error'
+import { isVaporMode } from './utils/vapor'
 import type { ResolvedOptions } from './index'
 
 export async function transformTemplateAsModule(
@@ -34,7 +35,6 @@ export async function transformTemplateAsModule(
   )
 
   let returnCode = result.code
-  returnCode += `\nexport const multiRoot = ${JSON.stringify(result.multiRoot)}`
   if (
     options.devServer &&
     options.devServer.config.server.hmr !== false &&
@@ -91,7 +91,7 @@ export function compile(
   ssr: boolean,
   customElement: boolean,
 ) {
-  resolveScript(descriptor, options, ssr, customElement)
+  resolveScriptBlock(descriptor, options, ssr, customElement)
   const result = options.compiler.compileTemplate({
     ...resolveTemplateCompilerOptions(descriptor, options, filename, ssr)!,
     source: code,
@@ -129,7 +129,7 @@ export function resolveTemplateCompilerOptions(
   if (!block) {
     return
   }
-  const resolvedScript = getResolvedScript(descriptor, ssr)
+  const resolvedScript = getResolvedScript(descriptor, ssr)?.script
   const hasScoped = descriptor.styles.some((s) => s.scoped)
   const { id, cssVars } = descriptor
 
@@ -193,7 +193,8 @@ export function resolveTemplateCompilerOptions(
   return {
     ...options.template,
     // @ts-expect-error TODO remove when 3.6 is out
-    vapor: descriptor.vapor,
+
+    vapor: isVaporMode(descriptor, options),
     id,
     ast: canReuseAST(options.compiler.version)
       ? descriptor.template?.ast
@@ -225,7 +226,7 @@ export function resolveTemplateCompilerOptions(
 function canReuseAST(version: string | undefined) {
   if (version) {
     const [_, minor, patch] = version.split('.').map(Number)
-    if (minor >= 4 && patch >= 3) {
+    if (minor > 4 || (minor === 4 && patch >= 3)) {
       return true
     }
   }

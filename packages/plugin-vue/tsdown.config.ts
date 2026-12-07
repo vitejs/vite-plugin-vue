@@ -3,14 +3,19 @@ import { defineConfig } from 'tsdown'
 export default defineConfig({
   entry: './src/index.ts',
   dts: {
-    tsgo: true,
+    generator: 'tsgo',
+    tsgo: {
+      moduleUrl: import.meta.resolve('@typescript/native'),
+    },
   },
-  inlineOnly: [
-    'slash',
-    '@jridgewell/sourcemap-codec',
-    '@jridgewell/resolve-uri',
-    '@jridgewell/trace-mapping',
-    '@jridgewell/gen-mapping',
-    'obug',
-  ],
+  deps: {
+    onlyBundle: [
+      'slash',
+      '@jridgewell/sourcemap-codec',
+      '@jridgewell/resolve-uri',
+      '@jridgewell/trace-mapping',
+      '@jridgewell/gen-mapping',
+      'obug',
+    ],
+  },
 })

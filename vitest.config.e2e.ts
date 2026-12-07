@@ -10,7 +10,8 @@ process.env.NODE_ENV = process.env.VITE_TEST_BUILD
 export default defineConfig({
   resolve: {
     alias: {
-      '~utils': resolve(__dirname, './playground/test-utils'),
+      // oxlint-disable-next-line n/no-unsupported-features/node-builtins
+      '~utils': resolve(import.meta.dirname, './playground/test-utils'),
     },
   },
   test: {

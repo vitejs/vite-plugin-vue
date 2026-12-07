@@ -14,7 +14,7 @@ import {
 import {
   getResolvedScript,
   invalidateScript,
-  resolveScript,
+  resolveScriptBlock,
   setResolvedScript,
 } from './script'
 import type { ResolvedOptions } from './index'
@@ -30,7 +30,13 @@ export async function handleHotUpdate(
   customElement: boolean,
   typeDepModules?: ModuleNode[],
 ): Promise<ModuleNode[] | void> {
-  const prevDescriptor = getDescriptor(file, options, false, true)
+  const prevDescriptor = getDescriptor(
+    file,
+    options,
+    options.devServer?.environments.client.config,
+    false,
+    true,
+  )
   if (!prevDescriptor) {
     // file hasn't been requested yet (e.g. async component)
     return
@@ -46,10 +52,10 @@ export async function handleHotUpdate(
     nonJsModules, // this plugin does not handle non-js modules
   )
   const mainModule = getMainModule(jsModules)
-  const templateModule = jsModules.find((m) => /type=template/.test(m.url))
+  const templateModule = jsModules.find((m) => m.url.includes('type=template'))
 
-  // trigger resolveScript for descriptor so that we'll have the AST ready
-  resolveScript(descriptor, options, false, customElement)
+  // Compile the next script before comparing its AST.
+  resolveScriptBlock(descriptor, options, false, customElement)
   const scriptChanged = hasScriptChanged(prevDescriptor, descriptor)
   if (scriptChanged) {
     affectedModules.add(getScriptModule(jsModules) || mainModule)
@@ -141,6 +147,13 @@ export async function handleHotUpdate(
   }
 
   const updateType = []
+  // Record script changes too, so that the descriptor is invalidated and the
+  // next transform compares against it. Otherwise `prevCache` keeps a stale
+  // baseline from the last template/style update, and reverting the script
+  // back to that content is wrongly treated as template-only (rerender).
+  if (scriptChanged) {
+    updateType.push(`script`)
+  }
   if (needRerender) {
     updateType.push(`template`)
     // template is inlined into main, add main module instead
@@ -300,8 +313,8 @@ function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
 
   // check for scriptAst/scriptSetupAst changes
   // note that the next ast is not available yet, so we need to trigger parsing
-  const prevScript = getResolvedScript(prev, false)
-  const nextScript = getResolvedScript(next, false)
+  const prevScript = getResolvedScript(prev, false)?.script
+  const nextScript = getResolvedScript(next, false)?.script
 
   if (
     !isEqualBlock(prev.script, next.script) &&
@@ -320,9 +333,8 @@ function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
   // <script setup lang="ts"> prunes non-unused imports
   // the imports pruning depends on template, so script may need to re-compile
   // based on template changes
-  const prevResolvedScript = getResolvedScript(prev, false)
   // this is only available in vue@^3.2.23
-  const prevImports = prevResolvedScript?.imports
+  const prevImports = prevScript?.imports
   if (prevImports) {
     return !next.template || next.shouldForceReload(prevImports)
   }
@@ -333,7 +345,7 @@ function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
 function getMainModule(jsModules: ModuleNode[]) {
   return (
     jsModules
-      .filter((m) => !/type=/.test(m.url) || /type=script/.test(m.url))
+      .filter((m) => !m.url.includes('type=') || m.url.includes('type=script'))
       // #9341
       // We pick the module with the shortest URL in order to pick the module
       // with the lowest number of query parameters.
