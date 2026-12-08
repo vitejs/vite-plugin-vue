@@ -1,5 +1,11 @@
 import fs from 'node:fs'
-import type { ModuleNode, Plugin, ResolvedConfig, ViteDevServer } from 'vite'
+import type {
+  ModuleNode,
+  Plugin,
+  ResolvedConfig,
+  ResolvedEnvironmentOptions,
+  ViteDevServer,
+} from 'vite'
 import { createFilter, normalizePath } from 'vite'
 import type {
   SFCBlock,
@@ -392,7 +398,14 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
     },
 
     shouldTransformCachedModule({ id }) {
-      if (transformCachedModule && parseVueRequest(id).query.vue) {
+      const envConfig = this.environment?.config
+      const shouldTransform =
+        envConfig?.command != null
+          ? envConfig.command === 'build' &&
+            !!envConfig.build?.sourcemap &&
+            envConfig.build?.watch != null
+          : transformCachedModule
+      if (shouldTransform && parseVueRequest(id).query.vue) {
         return true
       }
       return false
@@ -443,12 +456,10 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
 
         // select corresponding block for sub-part virtual modules
         if (query.vue) {
+          const envConfig = this.environment?.config
+          const envOptions = resolveEnvironmentOptions(options.value, envConfig)
           if (query.src) {
-            assertFileLoadingAllowed(
-              options.value,
-              this.environment.config,
-              filename,
-            )
+            assertFileLoadingAllowed(envOptions, envConfig, filename)
             try {
               return fs.readFileSync(filename, 'utf-8')
             } catch (error) {
@@ -459,17 +470,13 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
               )
             }
           }
-          const descriptor = getDescriptor(
-            filename,
-            options.value,
-            this.environment.config,
-          )!
+          const descriptor = getDescriptor(filename, envOptions, envConfig)!
           let block: SFCBlock | null | undefined
           if (query.type === 'script') {
             // handle <script> + <script setup> merge via compileScript()
             block = resolveScriptBlock(
               descriptor,
-              options.value,
+              envOptions,
               ssr,
               customElementFilter.value(filename),
             )
@@ -483,7 +490,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           if (block) {
             return {
               code: block.content,
-              map: block.map as any,
+              map: (envOptions.sourceMap ? block.map : undefined) as any,
             }
           }
         }
@@ -504,12 +511,15 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           return
         }
 
+        const envConfig = this.environment?.config
+        const envOptions = resolveEnvironmentOptions(options.value, envConfig)
+
         if (!query.vue) {
           // main request
           return transformMain(
             code,
             filename,
-            options.value,
+            envOptions,
             this,
             ssr,
             customElementFilter.value(filename),
@@ -519,7 +529,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           const descriptor: ExtendedSFCDescriptor = query.src
             ? getSrcDescriptor(filename, query) ||
               getTempSrcDescriptor(filename, query)
-            : getDescriptor(filename, options.value, this.environment.config)!
+            : getDescriptor(filename, envOptions, envConfig)!
 
           if (query.src) {
             this.addWatchFile(filename)
@@ -530,7 +540,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
               code,
               filename,
               descriptor,
-              options.value,
+              envOptions,
               this,
               ssr,
               customElementFilter.value(filename),
@@ -540,7 +550,7 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
               code,
               descriptor,
               Number(query.index || 0),
-              options.value,
+              envOptions,
               this,
               filename,
             )
@@ -550,6 +560,28 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
     },
   }
   return plugin
+}
+
+function resolveEnvironmentOptions(
+  options: ResolvedOptions,
+  environmentConfig:
+    | Partial<ResolvedConfig & ResolvedEnvironmentOptions>
+    | undefined,
+): ResolvedOptions {
+  if (environmentConfig?.command == null) {
+    return options
+  }
+  const sourceMap =
+    environmentConfig.command === 'build'
+      ? !!environmentConfig.build?.sourcemap
+      : true
+  if (sourceMap === options.sourceMap) {
+    return options
+  }
+  return {
+    ...options,
+    sourceMap,
+  }
 }
 
 function ensureArray<T>(value: T | T[]): T[] {
