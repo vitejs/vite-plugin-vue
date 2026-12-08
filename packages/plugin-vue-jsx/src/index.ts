@@ -228,11 +228,17 @@ function vueJsxPlugin(options: Options = {}): Plugin {
             })
           }
 
+          const envConfig = this.environment?.config
+          const sourceMaps =
+            envConfig?.command != null
+              ? envConfig.command === 'serve' || !!envConfig.build?.sourcemap
+              : needSourceMap
+
           const result = babel.transformSync(code, {
             babelrc: false,
             ast: true,
             plugins,
-            sourceMaps: needSourceMap,
+            sourceMaps,
             sourceFileName: id,
             configFile: false,
           })!
