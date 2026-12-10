@@ -432,12 +432,12 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
       filter: {
         id: [exactRegex(EXPORT_HELPER_ID), /[?&]vue\b/],
       },
-      handler(id, opt) {
+      handler(id) {
         if (id === EXPORT_HELPER_ID) {
           return helperCode
         }
 
-        const ssr = opt?.ssr === true
+        const ssr = this.environment.config.consumer === 'server'
 
         const { filename, query } = parseVueRequest(id)
 
@@ -492,8 +492,8 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
 
     transform: {
       // filter is set in options() hook
-      handler(code, id, opt) {
-        const ssr = opt?.ssr === true
+      handler(code, id) {
+        const ssr = this.environment.config.consumer === 'server'
         const { filename, query } = parseVueRequest(id)
 
         if (query.raw || query.url) {

@@ -155,8 +155,8 @@ function vueJsxPlugin(options: Options = {}): Plugin {
           exclude: exclude ? makeIdFiltersToMatchWithQuery(exclude) : undefined,
         },
       },
-      async handler(code, id, opt) {
-        const ssr = opt?.ssr === true
+      async handler(code, id) {
+        const ssr = this.environment.config.consumer === 'server'
         const [filepath] = id.split('?')
 
         // use id for script blocks in Vue SFCs (e.g. `App.vue?vue&type=script&lang.jsx`)
