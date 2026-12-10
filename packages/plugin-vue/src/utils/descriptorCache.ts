@@ -21,19 +21,134 @@ export const cache = new Map<string, SFCDescriptor>()
 export const hmrCache = new Map<string, SFCDescriptor>()
 const prevCache = new Map<string, SFCDescriptor | undefined>()
 
+interface DescriptorCacheMeta {
+  options: WeakRef<ResolvedOptions>
+  compiler: WeakRef<ResolvedOptions['compiler']>
+  root: string
+  isProduction: boolean | undefined
+  sourceMap: boolean
+  isDev: boolean
+  devToolsEnabled: boolean | undefined
+  templateCompilerOptionsKey: string
+  scriptKey: string
+  featuresKey: string
+  hasErrors: boolean
+}
+
+const descriptorMetaCache = new WeakMap<SFCDescriptor, DescriptorCacheMeta>()
+const fnIds = new WeakMap<Function, number>()
+let nextFnId = 0
+
+function serializeOption(
+  value: unknown,
+  seen = new Set<object>(),
+): string | null {
+  if (typeof value === 'undefined') return 'u'
+  if (value == null) return 'null'
+  switch (typeof value) {
+    case 'boolean':
+    case 'number':
+      return String(value)
+    case 'string':
+      return JSON.stringify(value)
+    case 'function': {
+      let id = fnIds.get(value)
+      if (id === undefined) {
+        id = ++nextFnId
+        fnIds.set(value, id)
+      }
+      return `f:${id}`
+    }
+    case 'symbol':
+      return `s:${String(value)}`
+    case 'bigint':
+      return `b:${value}`
+  }
+  if (value instanceof RegExp) return `r:${value.toString()}`
+  if (seen.has(value)) return 'c'
+  const proto = Object.getPrototypeOf(value)
+  if (!Array.isArray(value) && proto !== Object.prototype && proto != null) {
+    return null
+  }
+  seen.add(value)
+  try {
+    if (Array.isArray(value)) {
+      const items: string[] = []
+      for (const item of value) {
+        const serialized = serializeOption(item, seen)
+        if (serialized == null) return null
+        items.push(serialized)
+      }
+      return `[${items.join(',')}]`
+    }
+    const keys = Object.keys(value).sort()
+    const record = value as Record<string, unknown>
+    const entries: string[] = []
+    for (const key of keys) {
+      const serialized = serializeOption(record[key], seen)
+      if (serialized == null) return null
+      entries.push(`${JSON.stringify(key)}:${serialized}`)
+    }
+    return `{${entries.join(',')}}`
+  } finally {
+    seen.delete(value)
+  }
+}
+
 export function createDescriptor(
   filename: string,
   source: string,
-  {
+  options: ResolvedOptions,
+  hmr = false,
+): SFCParseResult {
+  const {
     root,
     isProduction,
     sourceMap,
     compiler,
     template,
+    script,
     features,
-  }: ResolvedOptions,
-  hmr = false,
-): SFCParseResult {
+    devServer,
+    devToolsEnabled,
+  } = options
+  const isDev = Boolean(devServer)
+  const templateCompilerOptionsKey =
+    !hmr && template?.compilerOptions
+      ? serializeOption(template.compilerOptions)
+      : ''
+  const scriptKey = !hmr && script ? serializeOption(script) : ''
+  const featuresKey = !hmr && features ? serializeOption(features) : ''
+  const canUseCache =
+    !hmr &&
+    templateCompilerOptionsKey != null &&
+    scriptKey != null &&
+    featuresKey != null
+
+  const _cache = hmr ? hmrCache : cache
+  if (canUseCache) {
+    const existing = _cache.get(filename)
+    if (existing && existing.source === source) {
+      const meta = descriptorMetaCache.get(existing)
+      if (
+        meta &&
+        !meta.hasErrors &&
+        meta.options.deref() === options &&
+        meta.compiler.deref() === compiler &&
+        meta.root === root &&
+        meta.isProduction === isProduction &&
+        meta.sourceMap === sourceMap &&
+        meta.isDev === isDev &&
+        meta.devToolsEnabled === devToolsEnabled &&
+        meta.templateCompilerOptionsKey === templateCompilerOptionsKey &&
+        meta.scriptKey === scriptKey &&
+        meta.featuresKey === featuresKey
+      ) {
+        return { descriptor: existing, errors: [] }
+      }
+    }
+  }
+
   const { descriptor, errors } = compiler.parse(source, {
     filename,
     sourceMap,
@@ -60,7 +175,24 @@ export function createDescriptor(
     descriptor.id = getHash(normalizedPath + (isProduction ? source : ''))
   }
 
-  ;(hmr ? hmrCache : cache).set(filename, descriptor)
+  if (canUseCache) {
+    descriptorMetaCache.set(descriptor, {
+      options: new WeakRef(options),
+      compiler: new WeakRef(compiler),
+      root,
+      isProduction,
+      sourceMap,
+      isDev,
+      devToolsEnabled,
+      templateCompilerOptionsKey,
+      scriptKey,
+      featuresKey,
+      hasErrors: errors.length > 0,
+    })
+  } else if (!hmr) {
+    descriptorMetaCache.delete(descriptor)
+  }
+  _cache.set(filename, descriptor)
   return { descriptor, errors }
 }
 
