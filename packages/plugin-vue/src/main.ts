@@ -280,6 +280,24 @@ export async function transformMain(
     )
   }
 
+  // #708: attach render and scopeId to a sole named export when the SFC has no default export
+  {
+    const scriptText = descriptor.script?.content || ''
+    const hasDefault = /\bexport\s+default\b/.test(scriptText)
+    const named = [
+      ...scriptText.matchAll(
+        /\bexport\s+(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/g,
+      ),
+    ].map((m) => m[1])
+    if (!hasDefault && named.length === 1 && attachedProps.length) {
+      const name = named[0]
+      output.push(
+        `import _export_sfc_named from '${EXPORT_HELPER_ID}'`,
+        `_export_sfc_named(${name}, [${attachedProps.map(([key, val]) => `['${key}',${val}]`).join(',')}])`,
+      )
+    }
+  }
+
   // handle TS transpilation
   let resolvedCode = output.join('\n')
   const lang =
