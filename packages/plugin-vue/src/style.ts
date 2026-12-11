@@ -69,9 +69,27 @@ export async function transformStyle(
       block.scoped && !descriptor.isTemp
         ? {
             vite: {
-              cssScopeTo: [descriptor.filename, 'default'] as const,
+              cssScopeTo: [
+                descriptor.filename,
+                soleNamedExport(descriptor) ?? 'default',
+              ] as const,
             },
           }
         : undefined,
   }
+}
+
+function soleNamedExport(
+  descriptor: ExtendedSFCDescriptor,
+): string | undefined {
+  const scriptText = descriptor.script?.content || ''
+  if (descriptor.scriptSetup || /\bexport\s+default\b/.test(scriptText)) {
+    return undefined
+  }
+  const named = [
+    ...scriptText.matchAll(
+      /\bexport\s+(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/g,
+    ),
+  ].map((m) => m[1])
+  return named.length === 1 ? named[0] : undefined
 }
