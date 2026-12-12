@@ -13,7 +13,7 @@
     "@vitejs/plugin-vue": "workspace:*",
     "less": "^4.9.1",
     "postcss-nested": "^9.0.1",
-    "sass": "^1.108.2"
+    "sass": "^1.109.0"
   },
   "dependencies": {
     "vue": "catalog:"

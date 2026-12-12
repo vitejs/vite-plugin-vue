@@ -35,15 +35,15 @@
   },
   "homepage": "https://github.com/vitejs/vite-plugin-vue/tree/main/packages/plugin-vue-jsx#readme",
   "dependencies": {
-    "@babel/core": "^7.29.16",
-    "@babel/plugin-syntax-typescript": "^7.29.7",
-    "@babel/plugin-transform-typescript": "^7.29.16",
-    "@rolldown/pluginutils": "^1.1.1",
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-syntax-typescript": "^7.29.17",
+    "@babel/plugin-transform-typescript": "^7.29.18",
+    "@rolldown/pluginutils": "^1.1.2",
     "@vue/babel-plugin-jsx": "^2.0.1"
   },
   "devDependencies": {
-    "tsdown": "^0.23.7",
-    "typescript": "7.1.0-beta",
+    "tsdown": "^0.23.10",
+    "typescript": "7.1.0-dev.20261202.1",
     "unrun": "^0.3.1",
     "vite": "catalog:"
   },
