@@ -49,11 +49,10 @@ Type: `'babel' | 'built-in'`
 
 Default: `'babel'`
 
-Defines how `typescript` transformation is handled for `.tsx` files.
+Choose how to transform TypeScript in `.tsx` files. Babel handles Vue JSX in both modes.
 
-`'babel'` - `typescript` transformation is handled by `@babel/plugin-transform-typescript` during `babel` invocation for JSX transformation.
-
-`'built-in'` - `babel` is invoked only for JSX transformation and then `typescript` transformation is handled by the same toolchain used for `.ts` files (currently `esbuild`).
+- `'babel'`: Babel also transforms TypeScript using `@babel/plugin-transform-typescript`. Use [`tsPluginOptions`](#tspluginoptions) to configure it.
+- `'built-in'`: Babel parses TypeScript and leaves the type syntax for Vite to transform as it does for `.ts` files. Use Vite's `oxc` option on Rolldown-based versions (including Vite 8) or `esbuild` on esbuild-based versions.
 
 ### babelPlugins
 
@@ -69,7 +68,15 @@ Type: `any`
 
 Default: `undefined`
 
-Defines options for `@babel/plugin-transform-typescript` plugin.
+Options passed to `@babel/plugin-transform-typescript` when `tsTransform` is `'babel'` (the default). For example, to have Babel remove only explicit type imports:
+
+```js
+vueJsx({
+  tsPluginOptions: { onlyRemoveTypeImports: true },
+})
+```
+
+With `tsTransform: 'built-in'`, the plugin ignores `tsPluginOptions`.
 
 ## HMR Detection
 
