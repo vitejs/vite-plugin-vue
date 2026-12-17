@@ -51,6 +51,7 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "picocolors": "^1.1.1",
+    "rollup-plugin-license": "^3.7.2",
     "playwright-chromium": "^1.65.1",
     "simple-git-hooks": "^2.14.0",
     "tinyexec": "^1.4.0",
