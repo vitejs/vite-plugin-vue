@@ -13,7 +13,7 @@ jobs:
     if: github.repository == 'vitejs/vite-plugin-vue'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write # for creating GitHub releases
       id-token: write
     environment: Release
     steps:
@@ -43,3 +43,30 @@ jobs:
 
       - name: Publish package
         run: npm i -g npm@^11.5.2 && pnpm run ci-publish "$GITHUB_REF_NAME"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES_FILE: ${{ runner.temp }}/release-notes.md
+        run: |
+          # Parse package name and version from the tag, mirroring scripts/publishCI.ts
+          if [[ "$GITHUB_REF_NAME" == *@* ]]; then
+            PACKAGE="${GITHUB_REF_NAME%@*}"
+            VERSION="${GITHUB_REF_NAME##*@}"
+          else
+            PACKAGE="plugin-vue"
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+
+          node scripts/extract-changelog.ts "packages/$PACKAGE/CHANGELOG.md" "$VERSION" > "$NOTES_FILE"
+
+          prerelease=()
+          if [[ "${VERSION%%+*}" == *-* ]]; then
+            prerelease+=(--prerelease)
+          fi
+
+          gh release create "$GITHUB_REF_NAME" \
+            --target "$GITHUB_SHA" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$NOTES_FILE" \
+            "${prerelease[@]}"
