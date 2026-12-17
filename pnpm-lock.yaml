@@ -197,6 +197,9 @@ catalogs:
 overrides:
   '@vitejs/plugin-vue': workspace:*
 
+patchedDependencies:
+  '@rollup/plugin-swc': 6b7c023f1879ffda0466703afb4bd1b5f8fde9252fba999d5e81d532b15be61e
+
 importers:
 
   .:
@@ -559,7 +562,7 @@ importers:
         version: 7.29.17(@babel/core@7.29.20)
       '@rollup/plugin-swc':
         specifier: ^0.5.0
-        version: 0.5.0(@swc/core@1.16.31)(rollup@4.71.1)
+        version: 0.5.0(patch_hash=6b7c023f1879ffda0466703afb4bd1b5f8fde9252fba999d5e81d532b15be61e)(@swc/core@1.16.31)(rollup@4.71.1)
       '@swc/core':
         specifier: ^1.16.31
         version: 1.16.31
@@ -5882,7 +5885,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rollup/plugin-swc@0.5.0(@swc/core@1.16.31)(rollup@4.71.1)':
+  '@rollup/plugin-swc@0.5.0(patch_hash=6b7c023f1879ffda0466703afb4bd1b5f8fde9252fba999d5e81d532b15be61e)(@swc/core@1.16.31)(rollup@4.71.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.1(rollup@4.71.1)
       '@swc/core': 1.16.31

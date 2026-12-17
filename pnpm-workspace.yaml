@@ -36,3 +36,6 @@ strictPeerDependencies: false
 shellEmulator: true
 
 dedupePeers: true
+
+patchedDependencies:
+  '@rollup/plugin-swc': patches/@rollup__plugin-swc.patch
