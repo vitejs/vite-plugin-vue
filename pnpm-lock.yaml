@@ -300,10 +300,10 @@ importers:
         version: 1.3.0
       tsdown:
         specifier: ^0.23.10
-        version: 0.23.10(publint@0.3.25)(tsrs@7.1.0-rc.5)(tsx@4.23.16)(typescript@7.1.0-dev.20261202.1)(unrun@0.3.1)
+        version: 0.23.10(publint@0.3.25)(tsrs@7.1.0-rc.5)(tsx@4.23.16)(typescript@7.1.1-rc)(unrun@0.3.1)
       typescript:
-        specifier: 7.1.0-dev.20261202.1
-        version: 7.1.0-dev.20261202.1
+        specifier: 7.1.1-rc
+        version: 7.1.1-rc
       unrun:
         specifier: ^0.3.1
         version: 0.3.1
@@ -312,7 +312,7 @@ importers:
         version: 8.4.4(@types/node@24.19.5)(esbuild@0.28.0)(jiti@2.7.0)(less@4.9.1)(sass@1.109.0)(stylus@0.64.0)(tsx@4.23.16)(yaml@2.9.1)
       vue:
         specifier: 'catalog:'
-        version: 3.5.47(typescript@7.1.0-dev.20261202.1)
+        version: 3.5.47(typescript@7.1.1-rc)
 
   packages/plugin-vue-jsx:
     dependencies:
@@ -334,10 +334,10 @@ importers:
     devDependencies:
       tsdown:
         specifier: ^0.23.10
-        version: 0.23.10(publint@0.3.25)(tsrs@7.1.0-rc.5)(tsx@4.23.16)(typescript@7.1.0-dev.20261202.1)(unrun@0.3.1)
+        version: 0.23.10(publint@0.3.25)(tsrs@7.1.0-rc.5)(tsx@4.23.16)(typescript@7.1.1-rc)(unrun@0.3.1)
       typescript:
-        specifier: 7.1.0-dev.20261202.1
-        version: 7.1.0-dev.20261202.1
+        specifier: 7.1.1-rc
+        version: 7.1.1-rc
       unrun:
         specifier: ^0.3.1
         version: 0.3.1
@@ -2555,22 +2555,10 @@ packages:
     cpu: [arm64]
     os: [android]
 
-  '@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-OC7P6SdrYo82xE+x3XUMBUONFMyM5vjAWIQrCAnt9HpmVbjpXw9Dqqd0dr+o+OdlSUAjSCwAiuNeGenc6Ps5Dg==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm64]
-    os: [darwin]
-
   '@typescript/typescript-darwin-arm64@7.1.1-rc':
     resolution: {integrity: sha512-tDIUuPQ93gwgsbuihcx9P+at7hERjA2GzD6UTDcWr866htKfXPlsNP1ZFk5gupy7VqV2NOgRU9ySLkYUoV12Zw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
-    os: [darwin]
-
-  '@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-VlxqXV1f6RcYqa59RI/OmiwUt1p6S2IpnOXbvLMmOaqFsNTRCxeOVgLdSo8Tznjy63HbjVpeTxIMB5e7zsWj7w==}
-    engines: {node: '>=16.20.0'}
-    cpu: [x64]
     os: [darwin]
 
   '@typescript/typescript-darwin-x64@7.1.1-rc':
@@ -2591,22 +2579,10 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
-  '@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-qh8sdY2t8xo1PgQ86kFQQZiDn5nw5Ltc0ReFBTVOLvaYy0rtRyx6JZKuTT7f6rMJ9V8qZlvNc11cJflVQT9sQw==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm64]
-    os: [linux]
-
   '@typescript/typescript-linux-arm64@7.1.1-rc':
     resolution: {integrity: sha512-ErmrZiVDmcGamESqbZlT5LzazOY7BGrgb11pwFOdB03fkb8bAAsodxSqvGhzHvVy1J2egPU1ioGLSFgIwm3TBQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
-    os: [linux]
-
-  '@typescript/typescript-linux-arm@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-XaqxSN74qfSE8NDJn2yWKTx/mLBBTvefxRA3KrIsRT2ZHEOIODSJuecitKojYxVW+rZjDWCUZ4bbSIZ44zDxsA==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm]
     os: [linux]
 
   '@typescript/typescript-linux-arm@7.1.1-rc':
@@ -2645,12 +2621,6 @@ packages:
     cpu: [s390x]
     os: [linux]
 
-  '@typescript/typescript-linux-x64@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-Xts08wClqsUhjjzzBV66u5qQPlE6/SwlpeB6hjYMnogIEFFFVgBRZlkQW8MRIit2Ami1D3Iz6ixItuL1XlktkA==}
-    engines: {node: '>=16.20.0'}
-    cpu: [x64]
-    os: [linux]
-
   '@typescript/typescript-linux-x64@7.1.1-rc':
     resolution: {integrity: sha512-LNBMfa46T4ENnklipKrmutbPK+oUaU0f9zf35z+9xNy3eT9OGUyNP0ggDk2pEvBXxn/JkH3GsxPL0BPHarhuXg==}
     engines: {node: '>=16.20.0'}
@@ -2687,22 +2657,10 @@ packages:
     cpu: [x64]
     os: [sunos]
 
-  '@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-RFtMe3vrIZgdWeyz7vCTIqvxbc9mAxj3zhFpReXAvuScFqZXQUIvxI1WPMZaoJld0yrkYO+tC4gtVm9EtQLCzQ==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm64]
-    os: [win32]
-
   '@typescript/typescript-win32-arm64@7.1.1-rc':
     resolution: {integrity: sha512-5eXVf7hOBk2irt5TEXkGP5FZ4utPgyNo8MVXNroByNp2DyzQbs5YvgONR6N5rvIrgovtsV8iXm6be3kKPlfdmg==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
-    os: [win32]
-
-  '@typescript/typescript-win32-x64@7.1.0-dev.20261202.1':
-    resolution: {integrity: sha512-5EYLLgqSXsq00v5as6IK+Llf4Gysg7Zf8d5BA9fiU1tdzQgy6GsVonX/inIFfQqsk7A+l5WGreE4MLWwYcbpNA==}
-    engines: {node: '>=16.20.0'}
-    cpu: [x64]
     os: [win32]
 
   '@typescript/typescript-win32-x64@7.1.1-rc':
@@ -4489,11 +4447,6 @@ packages:
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
-    hasBin: true
-
-  typescript@7.1.0-dev.20261202.1:
-    resolution: {integrity: sha512-VVhq3MLGegRk3nCAH6DUMFgvt+kls54Sz1jb4mqcsNiF007HbuBtwZMJ0tgfDtMCReLrr0ZHQRfDX56WYId3yw==}
-    engines: {node: '>=16.20.0'}
     hasBin: true
 
   typescript@7.1.1-rc:
@@ -6382,13 +6335,7 @@ snapshots:
   '@typescript/typescript-android-arm64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1':
-    optional: true
-
   '@typescript/typescript-darwin-arm64@7.1.1-rc':
-    optional: true
-
-  '@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1':
     optional: true
 
   '@typescript/typescript-darwin-x64@7.1.1-rc':
@@ -6400,13 +6347,7 @@ snapshots:
   '@typescript/typescript-freebsd-x64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1':
-    optional: true
-
   '@typescript/typescript-linux-arm64@7.1.1-rc':
-    optional: true
-
-  '@typescript/typescript-linux-arm@7.1.0-dev.20261202.1':
     optional: true
 
   '@typescript/typescript-linux-arm@7.1.1-rc':
@@ -6427,9 +6368,6 @@ snapshots:
   '@typescript/typescript-linux-s390x@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-linux-x64@7.1.0-dev.20261202.1':
-    optional: true
-
   '@typescript/typescript-linux-x64@7.1.1-rc':
     optional: true
 
@@ -6448,13 +6386,7 @@ snapshots:
   '@typescript/typescript-sunos-x64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1':
-    optional: true
-
   '@typescript/typescript-win32-arm64@7.1.1-rc':
-    optional: true
-
-  '@typescript/typescript-win32-x64@7.1.0-dev.20261202.1':
     optional: true
 
   '@typescript/typescript-win32-x64@7.1.1-rc':
@@ -7989,7 +7921,7 @@ snapshots:
 
   reusify@1.1.0: {}
 
-  rolldown-plugin-dts@0.31.2(rolldown@1.5.1)(tsrs@7.1.0-rc.5)(typescript@7.1.0-dev.20261202.1):
+  rolldown-plugin-dts@0.31.2(rolldown@1.5.1)(tsrs@7.1.0-rc.5)(typescript@7.1.1-rc):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -7997,7 +7929,7 @@ snapshots:
       yuku: 0.30.2
     optionalDependencies:
       tsrs: 7.1.0-rc.5
-      typescript: 7.1.0-dev.20261202.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
 
@@ -8347,7 +8279,7 @@ snapshots:
     optionalDependencies:
       '@swc/core': 1.16.31
 
-  tsdown@0.23.10(publint@0.3.25)(tsrs@7.1.0-rc.5)(tsx@4.23.16)(typescript@7.1.0-dev.20261202.1)(unrun@0.3.1):
+  tsdown@0.23.10(publint@0.3.25)(tsrs@7.1.0-rc.5)(tsx@4.23.16)(typescript@7.1.1-rc)(unrun@0.3.1):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -8357,7 +8289,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.1
-      rolldown-plugin-dts: 0.31.2(rolldown@1.5.1)(tsrs@7.1.0-rc.5)(typescript@7.1.0-dev.20261202.1)
+      rolldown-plugin-dts: 0.31.2(rolldown@1.5.1)(tsrs@7.1.0-rc.5)(typescript@7.1.1-rc)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -8366,7 +8298,7 @@ snapshots:
     optionalDependencies:
       publint: 0.3.25
       tsx: 4.23.16
-      typescript: 7.1.0-dev.20261202.1
+      typescript: 7.1.1-rc
       unrun: 0.3.1
     transitivePeerDependencies:
       - '@volar/typescript'
@@ -8399,16 +8331,6 @@ snapshots:
       mime-types: 3.0.2
 
   typescript@6.0.3: {}
-
-  typescript@7.1.0-dev.20261202.1:
-    optionalDependencies:
-      '@typescript/typescript-darwin-arm64': 7.1.0-dev.20261202.1
-      '@typescript/typescript-darwin-x64': 7.1.0-dev.20261202.1
-      '@typescript/typescript-linux-arm': 7.1.0-dev.20261202.1
-      '@typescript/typescript-linux-arm64': 7.1.0-dev.20261202.1
-      '@typescript/typescript-linux-x64': 7.1.0-dev.20261202.1
-      '@typescript/typescript-win32-arm64': 7.1.0-dev.20261202.1
-      '@typescript/typescript-win32-x64': 7.1.0-dev.20261202.1
 
   typescript@7.1.1-rc:
     optionalDependencies:
@@ -8597,7 +8519,7 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  vue@3.5.47(typescript@7.1.0-dev.20261202.1):
+  vue@3.5.47(typescript@7.1.1-rc):
     dependencies:
       '@vue/compiler-dom': 3.5.47
       '@vue/compiler-sfc': 3.5.47
@@ -8605,7 +8527,7 @@ snapshots:
       '@vue/server-renderer': 3.5.47
       '@vue/shared': 3.5.47
     optionalDependencies:
-      typescript: 7.1.0-dev.20261202.1
+      typescript: 7.1.1-rc
 
   walk-up-path@4.0.0: {}
 
