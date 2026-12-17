@@ -290,7 +290,6 @@ export async function transformMain(
     emptyScriptLangRE.exec(code)?.[1]
 
   if (lang && /tsx?$/.test(lang)) {
-    // @ts-expect-error Rolldown-specific
     const { transformWithOxc } = await import('vite')
     if (transformWithOxc) {
       const oxcOptions: OxcOptions = { ...options.devServer?.config.oxc }
