@@ -387,7 +387,11 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
             ...makeIdFiltersToMatchWithQuery(ensureArray(include.value)),
             /[?&]vue\b/,
           ],
-          exclude: exclude.value,
+          exclude: [
+            ...(exclude.value ? ensureArray(exclude.value) : []),
+            /\?(?:.*&)?vue&type=script(?:&|$)/,
+            /\?(?:.*&)?(?:raw|url)(?:=|&|$)/,
+          ],
         },
       }
     },
@@ -456,7 +460,9 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
           if (query.src) {
             assertFileLoadingAllowed(envOptions, envConfig, filename)
             try {
-              return fs.readFileSync(filename, 'utf-8')
+              const content = fs.readFileSync(filename, 'utf-8')
+              this.addWatchFile(filename)
+              return content
             } catch (error) {
               const owner = getSrcDescriptor(filename, query)?.filename
               const suffix = owner ? ` imported by ${owner}` : ''

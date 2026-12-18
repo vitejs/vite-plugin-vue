@@ -11,6 +11,7 @@ import type { EncodedSourceMap as TraceEncodedSourceMap } from '@jridgewell/trac
 import { TraceMap, eachMapping } from '@jridgewell/trace-mapping'
 import type { EncodedSourceMap as GenEncodedSourceMap } from '@jridgewell/gen-mapping'
 import { addMapping, fromMap, toEncodedMap } from '@jridgewell/gen-mapping'
+import * as vite from 'vite'
 import type { OxcOptions, Rollup } from 'vite'
 import { normalizePath, transformWithEsbuild } from 'vite'
 import {
@@ -95,12 +96,11 @@ export async function transformMain(
       throw error
     }
   }
-  const { code: scriptCode, map: scriptMap } = await genScriptCode(
-    descriptor,
-    options,
-    pluginContext,
-    resolved?.script,
-  )
+  const {
+    code: scriptCode,
+    map: scriptMap,
+    inlined: scriptInlined,
+  } = await genScriptCode(descriptor, options, pluginContext, resolved?.script)
 
   // template
   const hasTemplateImport =
@@ -108,8 +108,13 @@ export async function transformMain(
 
   let templateCode = ''
   let templateMap: RawSourceMap | undefined = undefined
+  let templateInlined = false
   if (hasTemplateImport) {
-    ;({ code: templateCode, map: templateMap } = await genTemplateCode(
+    ;({
+      code: templateCode,
+      map: templateMap,
+      inlined: templateInlined,
+    } = await genTemplateCode(
       descriptor,
       options,
       pluginContext,
@@ -283,14 +288,17 @@ export async function transformMain(
   // handle TS transpilation
   let resolvedCode = output.join('\n')
   const lang =
-    descriptor.scriptSetup?.lang ||
-    descriptor.script?.lang ||
-    // the SFC parser discards empty script blocks, but their lang still
-    // applies to the code generated from the template
-    emptyScriptLangRE.exec(code)?.[1]
+    scriptInlined || templateInlined
+      ? descriptor.scriptSetup?.lang ||
+        descriptor.script?.lang ||
+        // the SFC parser discards empty script blocks, but their lang still
+        // applies to the code generated from the template
+        emptyScriptLangRE.exec(code)?.[1]
+      : undefined
 
   if (lang && /tsx?$/.test(lang)) {
-    const { transformWithOxc } = await import('vite')
+    const transformWithOxc =
+      'transformWithOxc' in vite ? vite.transformWithOxc : undefined
     if (transformWithOxc) {
       const oxcOptions: OxcOptions = { ...options.devServer?.config.oxc }
       // #798 React Fast Refresh can be enabled globally (e.g. by
@@ -307,7 +315,7 @@ export async function transformMain(
           // target can be overridden by oxc config target
           ...oxcOptions,
           lang: 'ts',
-          sourcemap: options.sourceMap,
+          sourcemap: !!resolvedMap,
         },
         resolvedMap,
         // so that the `tsconfig` option of Vite is respected
@@ -327,7 +335,7 @@ export async function transformMain(
           // target can be overridden by esbuild config target
           ...options.devServer?.config.esbuild,
           loader: 'ts',
-          sourcemap: options.sourceMap,
+          sourcemap: !!resolvedMap,
         },
         resolvedMap,
       )
@@ -358,6 +366,7 @@ async function genTemplateCode(
 ): Promise<{
   code: string
   map?: RawSourceMap
+  inlined: boolean
 }> {
   const template = descriptor.template!
   const hasScoped = descriptor.styles.some((style) => style.scoped)
@@ -366,14 +375,17 @@ async function genTemplateCode(
   // compile and inline it directly in the main module. When served in vite this
   // saves an extra request per SFC which can improve load performance.
   if ((!template.lang || template.lang === 'html') && !template.src) {
-    return transformTemplateInMain(
-      template.content,
-      descriptor,
-      options,
-      pluginContext,
-      ssr,
-      customElement,
-    )
+    return {
+      ...transformTemplateInMain(
+        template.content,
+        descriptor,
+        options,
+        pluginContext,
+        ssr,
+        customElement,
+      ),
+      inlined: true,
+    }
   } else {
     if (template.src) {
       await linkSrcToDescriptor(
@@ -397,6 +409,7 @@ async function genTemplateCode(
     return {
       code: `import { ${renderFnName} as _sfc_${renderFnName} } from ${request}`,
       map: undefined,
+      inlined: false,
     }
   }
 }
@@ -444,10 +457,12 @@ async function genScriptCode(
 ): Promise<{
   code: string
   map: RawSourceMap | undefined
+  inlined: boolean
 }> {
   const vaporFlag = isVaporMode(descriptor, options) ? '__vapor: true' : ''
   let scriptCode = `const ${scriptIdentifier} = { ${vaporFlag} }`
   let map: RawSourceMap | undefined
+  let inlined = false
 
   if (script) {
     // If the script is js/ts and has no external src, it can be directly placed
@@ -472,6 +487,7 @@ async function genScriptCode(
         scriptCode = script.content
       }
       map = script.map
+      inlined = true
     } else {
       if (script.src) {
         await linkSrcToDescriptor(script.src, descriptor, pluginContext, false)
@@ -489,6 +505,7 @@ async function genScriptCode(
   return {
     code: scriptCode,
     map,
+    inlined,
   }
 }
 
