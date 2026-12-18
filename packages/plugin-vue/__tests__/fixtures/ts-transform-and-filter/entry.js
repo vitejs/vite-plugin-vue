@@ -1,0 +1,6 @@
+export { default as SetupInline } from './SetupInline.vue'
+export { default as NoTemplate } from './NoTemplate.vue'
+export { default as ExtTemplate } from './ExtTemplate.vue'
+export { default as SetupTsx } from './SetupTsx.vue'
+export { default as rawSfc } from './SetupInline.vue?raw'
+export { default as urlSfc } from './SetupInline.vue?url'
