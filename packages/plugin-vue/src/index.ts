@@ -1,11 +1,5 @@
 import fs from 'node:fs'
-import type {
-  ModuleNode,
-  Plugin,
-  ResolvedConfig,
-  ResolvedEnvironmentOptions,
-  ViteDevServer,
-} from 'vite'
+import type { ModuleNode, Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 import { createFilter, normalizePath } from 'vite'
 import type {
   SFCBlock,
@@ -23,6 +17,7 @@ import { version } from '../package.json'
 import { resolveCompiler } from './compiler'
 import { parseVueRequest } from './utils/query'
 import { assertFileLoadingAllowed } from './utils/fsServe'
+import { resolveEnvironmentOptions } from './utils/environmentOptions'
 import {
   type ExtendedSFCDescriptor,
   getDescriptor,
@@ -560,28 +555,6 @@ export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {
     },
   }
   return plugin
-}
-
-function resolveEnvironmentOptions(
-  options: ResolvedOptions,
-  environmentConfig:
-    | Partial<ResolvedConfig & ResolvedEnvironmentOptions>
-    | undefined,
-): ResolvedOptions {
-  if (environmentConfig?.command == null) {
-    return options
-  }
-  const sourceMap =
-    environmentConfig.command === 'build'
-      ? !!environmentConfig.build?.sourcemap
-      : true
-  if (sourceMap === options.sourceMap) {
-    return options
-  }
-  return {
-    ...options,
-    sourceMap,
-  }
 }
 
 function ensureArray<T>(value: T | T[]): T[] {

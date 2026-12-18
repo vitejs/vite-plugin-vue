@@ -11,6 +11,7 @@ import {
   makeIdFiltersToMatchWithQuery,
 } from '@rolldown/pluginutils'
 import type { Options } from './types'
+import { resolveSourceMap } from './sourcemap'
 
 export type * from './types'
 
@@ -228,17 +229,14 @@ function vueJsxPlugin(options: Options = {}): Plugin {
             })
           }
 
-          const envConfig = this.environment?.config
-          const sourceMaps =
-            envConfig?.command != null
-              ? envConfig.command === 'serve' || !!envConfig.build?.sourcemap
-              : needSourceMap
-
           const result = babel.transformSync(code, {
             babelrc: false,
             ast: true,
             plugins,
-            sourceMaps,
+            sourceMaps: resolveSourceMap(
+              needSourceMap,
+              this.environment?.config,
+            ),
             sourceFileName: id,
             configFile: false,
           })!
