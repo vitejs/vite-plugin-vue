@@ -136,8 +136,8 @@ export function resolveTemplateCompilerOptions(
   let transformAssetUrls = options.template?.transformAssetUrls
   // compiler-sfc should export `AssetURLOptions`
   let assetUrlOptions //: AssetURLOptions | undefined
-  if (transformAssetUrls === false) {
-    // if explicitly disabled, let assetUrlOptions be undefined
+  if (transformAssetUrls === false || options.viteConfig.experimental.bundledDev === true) {
+    // if explicitly disabled or bundledDev enabled, let assetUrlOptions be undefined
   } else if (options.devServer) {
     // during dev, inject vite base so that compiler-sfc can transform
     // relative paths directly to absolute paths without incurring an extra import
