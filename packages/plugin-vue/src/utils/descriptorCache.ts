@@ -14,12 +14,17 @@ export interface SFCParseResult {
 }
 
 export const cache = new Map<string, SFCDescriptor>()
+const noSourceMapCache = new Map<string, SFCDescriptor>()
 // we use a separate descriptor cache for HMR purposes.
 // The main cached descriptors are parsed from SFCs that may have been
 // transformed by other plugins, e.g. vue-macros;
 // The HMR cached descriptors are based on the raw, pre-transform SFCs.
 export const hmrCache = new Map<string, SFCDescriptor>()
 const prevCache = new Map<string, SFCDescriptor | undefined>()
+
+function getCache(hmr: boolean, sourceMap: boolean) {
+  return hmr ? hmrCache : sourceMap ? cache : noSourceMapCache
+}
 
 export function createDescriptor(
   filename: string,
@@ -60,7 +65,7 @@ export function createDescriptor(
     descriptor.id = getHash(normalizedPath + (isProduction ? source : ''))
   }
 
-  ;(hmr ? hmrCache : cache).set(filename, descriptor)
+  getCache(hmr, sourceMap).set(filename, descriptor)
   return { descriptor, errors }
 }
 
@@ -69,9 +74,17 @@ export function getPrevDescriptor(filename: string): SFCDescriptor | undefined {
 }
 
 export function invalidateDescriptor(filename: string, hmr = false): void {
-  const _cache = hmr ? hmrCache : cache
-  const prev = _cache.get(filename)
-  _cache.delete(filename)
+  if (hmr) {
+    const prev = hmrCache.get(filename)
+    hmrCache.delete(filename)
+    if (prev) {
+      prevCache.set(filename, prev)
+    }
+    return
+  }
+  const prev = cache.get(filename) ?? noSourceMapCache.get(filename)
+  cache.delete(filename)
+  noSourceMapCache.delete(filename)
   if (prev) {
     prevCache.set(filename, prev)
   }
@@ -89,7 +102,7 @@ export function getDescriptor(
   hmr = false,
   code?: string,
 ): SFCDescriptor | undefined {
-  const _cache = hmr ? hmrCache : cache
+  const _cache = getCache(hmr, options.sourceMap)
   if (_cache.has(filename)) {
     return _cache.get(filename)!
   }
