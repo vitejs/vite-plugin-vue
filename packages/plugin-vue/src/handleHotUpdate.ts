@@ -221,8 +221,8 @@ export function isOnlyTemplateChanged(
 function deepEqual(
   obj1: any,
   obj2: any,
-  excludeProps: string[] = [],
-  deepParentsOfObj1: any[] = [],
+  excludeProps: Set<string>,
+  deepParentsOfObj1: Set<unknown> = new Set(),
 ): boolean {
   // Check if both objects are of the same type
   if (typeof obj1 !== typeof obj2) {
@@ -235,7 +235,7 @@ function deepEqual(
     obj1 == null ||
     obj2 == null ||
     typeof obj1 !== 'object' ||
-    deepParentsOfObj1.includes(obj1)
+    deepParentsOfObj1.has(obj1)
   ) {
     return obj1 === obj2
   }
@@ -249,22 +249,21 @@ function deepEqual(
     return false
   }
 
+  deepParentsOfObj1.add(obj1)
+
   // Iterate through the keys and recursively compare the values
   for (const key of keys1) {
     // Check if the current key should be excluded
-    if (excludeProps.includes(key)) {
+    if (excludeProps.has(key)) {
       continue
     }
 
-    if (
-      !deepEqual(obj1[key], obj2[key], excludeProps, [
-        ...deepParentsOfObj1,
-        obj1,
-      ])
-    ) {
+    if (!deepEqual(obj1[key], obj2[key], excludeProps, deepParentsOfObj1)) {
       return false
     }
   }
+
+  deepParentsOfObj1.delete(obj1)
 
   // If all comparisons passed, the objects are deep equal
   return true
@@ -284,21 +283,7 @@ function isEqualAst(prev?: t.Statement[], next?: t.Statement[]): boolean {
     const nextNode = next[i]
     if (
       // deep equal, but ignore start/end/loc/range/leadingComments/trailingComments/innerComments
-      !deepEqual(prevNode, nextNode, [
-        'start',
-        'end',
-        'loc',
-        'range',
-        'leadingComments',
-        'trailingComments',
-        'innerComments',
-        // https://github.com/vuejs/core/issues/11923
-        // avoid comparing the following properties of typeParameters
-        // as it may be imported from 3rd lib and complex to compare
-        '_ownerScope',
-        '_resolvedReference',
-        '_resolvedElements',
-      ])
+      !deepEqual(prevNode, nextNode, astExcludeProps)
     ) {
       return false
     }
@@ -306,6 +291,22 @@ function isEqualAst(prev?: t.Statement[], next?: t.Statement[]): boolean {
 
   return true
 }
+
+const astExcludeProps = new Set([
+  'start',
+  'end',
+  'loc',
+  'range',
+  'leadingComments',
+  'trailingComments',
+  'innerComments',
+  // https://github.com/vuejs/core/issues/11923
+  // avoid comparing the following properties of typeParameters
+  // as it may be imported from 3rd lib and complex to compare
+  '_ownerScope',
+  '_resolvedReference',
+  '_resolvedElements',
+])
 
 function hasScriptChanged(prev: SFCDescriptor, next: SFCDescriptor): boolean {
   // @ts-expect-error TODO remove when 3.6 is out
