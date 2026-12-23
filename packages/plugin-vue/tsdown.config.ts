@@ -1,4 +1,6 @@
+import path from 'node:path'
 import { defineConfig } from 'tsdown'
+import licensePlugin from '../../scripts/rollupLicensePlugin.ts'
 
 export default defineConfig({
   entry: './src/index.ts',
@@ -18,4 +20,11 @@ export default defineConfig({
       'obug',
     ],
   },
+  plugins: [
+    licensePlugin(
+      path.resolve(import.meta.dirname, './LICENSE'),
+      '@vitejs/plugin-vue license',
+      '@vitejs/plugin-vue',
+    ),
+  ],
 })
