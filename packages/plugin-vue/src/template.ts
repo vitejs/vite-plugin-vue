@@ -138,10 +138,12 @@ export function resolveTemplateCompilerOptions(
   let assetUrlOptions //: AssetURLOptions | undefined
   if (transformAssetUrls === false) {
     // if explicitly disabled, let assetUrlOptions be undefined
-  } else if (options.devServer) {
-    // during dev, inject vite base so that compiler-sfc can transform
+  } else if (options.devServer && !options.viteConfig?.experimental?.bundledDev) {
+    // during dev(disabled bundledDev), inject vite base so that compiler-sfc can transform
     // relative paths directly to absolute paths without incurring an extra import
     // request
+    // When bundledDev is enabled during development
+    // relative paths should be transformed the same way as in production.
     if (filename.startsWith(options.root)) {
       const devBase = options.devServer.config.base
       assetUrlOptions = {
