@@ -1,6 +1,9 @@
-import colors from 'picocolors'
+import util from 'node:util'
 import fs from 'fs-extra'
 import { x } from 'tinyexec'
+
+// eslint-disable-next-line n/no-unsupported-features/node-builtins -- our supported nodejs range supports `styleText` but in experimental state, which is fine
+const style = util.styleText
 
 export async function getLatestTag(pkgName: string): Promise<string> {
   const pkgJson = await fs.readJson(`packages/${pkgName}/package.json`)
@@ -16,10 +19,12 @@ export async function logRecentCommits(pkgName: string): Promise<void> {
   })
   const sha = stdout.trim()
   console.log(
-    colors.bold(
-      `\n${colors.blue(`i`)} Commits of ${colors.green(
+    style(
+      'bold',
+      `\n${style('blue', `i`)} Commits of ${style(
+        'green',
         pkgName,
-      )} since ${colors.green(tag)} ${colors.gray(`(${sha.slice(0, 5)})`)}`,
+      )} since ${style('green', tag)} ${style('gray', `(${sha.slice(0, 5)})`)}`,
     ),
   )
   await x(

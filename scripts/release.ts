@@ -1,5 +1,5 @@
 import { generateChangelog, release } from '@vitejs/release-scripts'
-import colors from 'picocolors'
+import util from 'node:util'
 import { logRecentCommits } from './releaseUtils'
 
 release({
@@ -8,7 +8,8 @@ release({
   toTag: (pkg, version) => `${pkg}@${version}`,
   logChangelog: (pkg) => logRecentCommits(pkg),
   generateChangelog: async (pkgName) => {
-    console.log(colors.cyan('\nGenerating changelog...'))
+    // eslint-disable-next-line n/no-unsupported-features/node-builtins -- our supported nodejs range supports `styleText` but in experimental state, which is fine
+    console.log(util.styleText('cyan', '\nGenerating changelog...'))
     await generateChangelog({
       getPkgDir: () => `packages/${pkgName}`,
       tagPrefix: `${pkgName}@`,
