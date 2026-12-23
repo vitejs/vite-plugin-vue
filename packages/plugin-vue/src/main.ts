@@ -57,7 +57,7 @@ export async function transformMain(
     getDescriptor(
       filename,
       options,
-      pluginContext.environment.config,
+      pluginContext.environment?.config,
       true,
       true,
       // for vue files, create descriptor from fs read to be consistent with
@@ -290,7 +290,6 @@ export async function transformMain(
     emptyScriptLangRE.exec(code)?.[1]
 
   if (lang && /tsx?$/.test(lang)) {
-    // @ts-expect-error Rolldown-specific
     const { transformWithOxc } = await import('vite')
     if (transformWithOxc) {
       const oxcOptions: OxcOptions = { ...options.devServer?.config.oxc }

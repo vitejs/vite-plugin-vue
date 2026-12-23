@@ -1,3 +1,16 @@
+## <small>[6.1.2](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.1.1...plugin-vue%406.1.2) (2026-12-18)</small>
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#903](https://github.com/vitejs/vite-plugin-vue/issues/903)) ([6aed961](https://github.com/vitejs/vite-plugin-vue/commit/6aed9613af3749ff58503c59fcd7802fcb52469b))
+* **plugin-vue:** disable oxc jsx.refresh for Vue SFCs to prevent React Fast Refresh injection (fix [#798](https://github.com/vitejs/vite-plugin-vue/issues/798)) ([#814](https://github.com/vitejs/vite-plugin-vue/issues/814)) ([0092cca](https://github.com/vitejs/vite-plugin-vue/commit/0092ccac51bd85bb7d2e50ec93d12311543346bd))
+* **plugin-vue:** handle plugin contexts without a Vite environment ([#904](https://github.com/vitejs/vite-plugin-vue/issues/904)) ([398c1da](https://github.com/vitejs/vite-plugin-vue/commit/398c1da11594711a86c88d421c08c8d7e3f1bb31))
+* read `build.sourcemap` per environment ([#906](https://github.com/vitejs/vite-plugin-vue/issues/906)) ([1c2ba41](https://github.com/vitejs/vite-plugin-vue/commit/1c2ba415a5e7ca0c5e76f9d4322fe5480168ef4c))
+
+### Miscellaneous Chores
+
+* migrate to oxlint ([#893](https://github.com/vitejs/vite-plugin-vue/issues/893)) ([35c5c33](https://github.com/vitejs/vite-plugin-vue/commit/35c5c335e6ff91ac5b35f02f93796a8c96a5357a))
+* typecheck plugin packages and drop stale `@ts-expect-error` ([#900](https://github.com/vitejs/vite-plugin-vue/issues/900)) ([f5bcb89](https://github.com/vitejs/vite-plugin-vue/commit/f5bcb895d2cdfce8c7866c8c0680a7364028196a))
+
 ## <small>[6.1.1](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue%406.1.0...plugin-vue%406.1.1) (2026-12-02)</small>
 ### Bug Fixes
 

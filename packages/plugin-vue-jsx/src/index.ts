@@ -11,6 +11,7 @@ import {
   makeIdFiltersToMatchWithQuery,
 } from '@rolldown/pluginutils'
 import type { Options } from './types'
+import { resolveSourceMap } from './sourcemap'
 
 export type * from './types'
 
@@ -232,7 +233,10 @@ function vueJsxPlugin(options: Options = {}): Plugin {
             babelrc: false,
             ast: true,
             plugins,
-            sourceMaps: needSourceMap,
+            sourceMaps: resolveSourceMap(
+              needSourceMap,
+              this.environment?.config,
+            ),
             sourceFileName: id,
             configFile: false,
           })!

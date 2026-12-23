@@ -1,3 +1,14 @@
+## <small>[5.1.8](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue-jsx%405.1.7...plugin-vue-jsx%405.1.8) (2026-12-18)</small>
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#903](https://github.com/vitejs/vite-plugin-vue/issues/903)) ([6aed961](https://github.com/vitejs/vite-plugin-vue/commit/6aed9613af3749ff58503c59fcd7802fcb52469b))
+* read `build.sourcemap` per environment ([#906](https://github.com/vitejs/vite-plugin-vue/issues/906)) ([1c2ba41](https://github.com/vitejs/vite-plugin-vue/commit/1c2ba415a5e7ca0c5e76f9d4322fe5480168ef4c))
+
+### Miscellaneous Chores
+
+* fix lockfile ([#895](https://github.com/vitejs/vite-plugin-vue/issues/895)) ([5dc50a7](https://github.com/vitejs/vite-plugin-vue/commit/5dc50a716632806dc76f32bc075a00983b07bd28))
+* migrate to oxlint ([#893](https://github.com/vitejs/vite-plugin-vue/issues/893)) ([35c5c33](https://github.com/vitejs/vite-plugin-vue/commit/35c5c335e6ff91ac5b35f02f93796a8c96a5357a))
+
 ## <small>[5.1.7](https://github.com/vitejs/vite-plugin-vue/compare/plugin-vue-jsx%405.1.6...plugin-vue-jsx%405.1.7) (2026-12-01)</small>
 ### Bug Fixes
 
