@@ -1,9 +1,10 @@
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import colors from 'picocolors'
-import type { Plugin, PluginContext } from 'rollup'
 import license from 'rollup-plugin-license'
 import type { Dependency } from 'rollup-plugin-license'
+
+type LicensePlugin = ReturnType<typeof license>
 
 interface LicenseOptions {
   additionalSection?: string
@@ -16,7 +17,7 @@ export default function licensePlugin(
   licenseTitle: string,
   packageName: string,
   { additionalSection, additionalDeps = [] }: LicenseOptions = {},
-): Plugin {
+): LicensePlugin {
   const originalPlugin = license({
     thirdParty(dependencies) {
       // https://github.com/rollup/rollup/blob/1378cae13b33838de9c8ba9ef9152354f6eed27b/build-plugins/generate-license-file.js
@@ -136,7 +137,10 @@ export default function licensePlugin(
   // skip for watch mode
   for (const hook of ['renderChunk', 'generateBundle'] as const) {
     const originalHook = originalPlugin[hook]!
-    originalPlugin[hook] = function (this: PluginContext, ...args: unknown[]) {
+    originalPlugin[hook] = function (
+      this: { meta: { watchMode: boolean } },
+      ...args: unknown[]
+    ) {
       if (this.meta.watchMode) return
       return (originalHook as Function).apply(this, args)
     }
