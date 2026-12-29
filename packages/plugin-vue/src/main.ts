@@ -26,7 +26,7 @@ import {
   scriptIdentifier,
 } from './script'
 import type { TemplateWarning } from './script'
-import { transformTemplateInMain } from './template'
+import { isTemplateInMain, transformTemplateInMain } from './template'
 import { isEqualBlock, isOnlyTemplateChanged } from './handleHotUpdate'
 import { createRollupError } from './utils/error'
 import { EXPORT_HELPER_ID } from './helper'
@@ -365,7 +365,7 @@ async function genTemplateCode(
   // If the template is not using pre-processor AND is not using external src,
   // compile and inline it directly in the main module. When served in vite this
   // saves an extra request per SFC which can improve load performance.
-  if ((!template.lang || template.lang === 'html') && !template.src) {
+  if (isTemplateInMain(template)) {
     return transformTemplateInMain(
       template.content,
       descriptor,

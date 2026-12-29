@@ -13,6 +13,15 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: 'transform-inline-template',
+      enforce: 'pre',
+      transform(code, id) {
+        if (id.endsWith('/PreProcessorsHmr.vue')) {
+          return code.replace('before-transform', 'after-transform')
+        }
+      },
+    },
     vuePlugin({
       script: {
         globalTypeFiles: [
