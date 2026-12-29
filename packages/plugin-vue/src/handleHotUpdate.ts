@@ -2,6 +2,7 @@ import { createDebug } from 'obug'
 import type { SFCBlock, SFCDescriptor } from 'vue/compiler-sfc'
 import type { HmrContext, ModuleNode } from 'vite'
 import { isCSSRequest } from 'vite'
+import { isTemplateInMain } from './template'
 
 import type * as t from '@babel/types'
 
@@ -52,7 +53,14 @@ export async function handleHotUpdate(
     nonJsModules, // this plugin does not handle non-js modules
   )
   const mainModule = getMainModule(jsModules)
-  const templateModule = jsModules.find((m) => m.url.includes('type=template'))
+  // A previous preprocessor template can still be in the module graph.
+  const templateModule =
+    descriptor.template &&
+    !isTemplateInMain(descriptor.template) &&
+    descriptor.template.lang === prevDescriptor.template?.lang &&
+    descriptor.template.src === prevDescriptor.template?.src
+      ? jsModules.find((m) => m.url.includes('type=template'))
+      : undefined
 
   // Compile the next script before comparing its AST.
   resolveScriptBlock(descriptor, options, false, customElement)

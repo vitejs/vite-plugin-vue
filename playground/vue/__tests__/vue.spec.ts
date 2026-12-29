@@ -130,6 +130,39 @@ describe('pre-processors', () => {
     )
     await expect.poll(() => page.textContent('p.pug-hmr')).toMatch('post-hmr')
   })
+
+  test.runIf(isServe)(
+    'applies SFC transforms after switching from pug to HTML',
+    async () => {
+      editFile('PreProcessorsHmr.vue', (code) =>
+        code.replace(
+          /<template lang="pug">[\s\S]*?<\/template>/,
+          '<template><p class="pug-hmr">before-transform</p></template>',
+        ),
+      )
+      await expect
+        .poll(() => page.textContent('p.pug-hmr'))
+        .toBe('after-transform')
+      editFile('PreProcessorsHmr.vue', (code) =>
+        code.replace('before-transform', 'before-transform again'),
+      )
+      await expect
+        .poll(() => page.textContent('p.pug-hmr'))
+        .toBe('after-transform again')
+
+      editFile('PreProcessorsHmr.vue', (code) =>
+        code.replace(
+          /<template>.*<\/template>/,
+          '<template lang="pug">\np.pug-hmr back to pug\n</template>',
+        ),
+      )
+      await expect.poll(() => page.textContent('p.pug-hmr')).toBe('back to pug')
+      editFile('PreProcessorsHmr.vue', (code) =>
+        code.replace('back to pug', 'updated pug'),
+      )
+      await expect.poll(() => page.textContent('p.pug-hmr')).toBe('updated pug')
+    },
+  )
 })
 
 describe('css modules', () => {

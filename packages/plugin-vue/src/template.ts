@@ -3,6 +3,7 @@ import slash from 'slash'
 import type {
   CompilerOptions,
   SFCDescriptor,
+  SFCTemplateBlock,
   SFCTemplateCompileOptions,
   SFCTemplateCompileResults,
 } from 'vue/compiler-sfc'
@@ -11,6 +12,10 @@ import { getResolvedScript, resolveScriptBlock } from './script'
 import { createRollupError } from './utils/error'
 import { isVaporMode } from './utils/vapor'
 import type { ResolvedOptions } from './index'
+
+export function isTemplateInMain(template: SFCTemplateBlock): boolean {
+  return (!template.lang || template.lang === 'html') && !template.src
+}
 
 export async function transformTemplateAsModule(
   code: string,
