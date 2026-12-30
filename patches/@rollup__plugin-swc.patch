@@ -1,0 +1,12 @@
+diff --git a/types/index.d.ts b/types/index.d.ts
+index 0dc10c1c8e7aa16c161891085038e127f04f0ef0..a307a9786cf01b5ff69aa1b41a8a971b30aa13a7 100644
+--- a/types/index.d.ts
++++ b/types/index.d.ts
+@@ -1,6 +1,6 @@
+ import type { Plugin } from 'rollup';
+ 
+-import type { Options } from '../src';
++import type { Options } from '../src/type';
+ 
+ /**
+  * A Rollup plugin to transpile TypeScript/JavaScript with the speedy-web-compiler (swc).

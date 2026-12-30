@@ -11,7 +11,7 @@ import type { EncodedSourceMap as TraceEncodedSourceMap } from '@jridgewell/trac
 import { TraceMap, eachMapping } from '@jridgewell/trace-mapping'
 import type { EncodedSourceMap as GenEncodedSourceMap } from '@jridgewell/gen-mapping'
 import { addMapping, fromMap, toEncodedMap } from '@jridgewell/gen-mapping'
-import type { Rollup } from 'vite'
+import type { OxcOptions, Rollup } from 'vite'
 import { normalizePath, transformWithEsbuild } from 'vite'
 import {
   createDescriptor,
@@ -57,7 +57,7 @@ export async function transformMain(
     getDescriptor(
       filename,
       options,
-      pluginContext.environment.config,
+      pluginContext.environment?.config,
       true,
       true,
       // for vue files, create descriptor from fs read to be consistent with
@@ -290,17 +290,22 @@ export async function transformMain(
     emptyScriptLangRE.exec(code)?.[1]
 
   if (lang && /tsx?$/.test(lang)) {
-    // @ts-expect-error Rolldown-specific
     const { transformWithOxc } = await import('vite')
     if (transformWithOxc) {
+      const oxcOptions: OxcOptions = { ...options.devServer?.config.oxc }
+      // #798 React Fast Refresh can be enabled globally (e.g. by
+      // `@vitejs/plugin-react`), but must never be applied to Vue SFCs.
+      // `jsx` can also be the string `'preserve'`, which has nothing to disable.
+      if (typeof oxcOptions.jsx === 'object') {
+        oxcOptions.jsx = { ...oxcOptions.jsx, refresh: false }
+      }
       const { code, map } = await transformWithOxc(
         resolvedCode,
         filename,
         {
           // #430 support decorators in .vue file
           // target can be overridden by oxc config target
-          // @ts-expect-error Rolldown-specific
-          ...options.devServer?.config.oxc,
+          ...oxcOptions,
           lang: 'ts',
           sourcemap: options.sourceMap,
         },

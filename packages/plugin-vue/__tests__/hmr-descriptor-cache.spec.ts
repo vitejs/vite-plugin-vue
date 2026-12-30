@@ -94,4 +94,23 @@ describe('HMR descriptor cache', () => {
       getDescriptor(filename, options, undefined, false, true),
     ).toBeDefined()
   })
+
+  it('invalidates descriptors for both sourcemap settings', () => {
+    const variants = [false, true].map((sourceMap) => ({
+      ...createOptions(),
+      sourceMap,
+    }))
+
+    for (const options of variants) {
+      expect(getDescriptor(filename, options, undefined)?.source).toBe(source)
+    }
+
+    const updated = source.replace('hi', 'updated')
+    fs.writeFileSync(filename, updated)
+    invalidateDescriptor(filename)
+
+    for (const options of variants) {
+      expect(getDescriptor(filename, options, undefined)?.source).toBe(updated)
+    }
+  })
 })

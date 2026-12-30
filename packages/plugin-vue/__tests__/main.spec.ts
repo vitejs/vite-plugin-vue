@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { build, normalizePath } from 'vite'
+import { build, normalizePath, resolveConfig } from 'vite'
 import { describe, expect, it, vi } from 'vitest'
 import * as compiler from 'vue/compiler-sfc'
 import type { ResolvedOptions } from '../src/index'
@@ -138,4 +138,50 @@ it('reports inline template errors with a rollup location', async ({
       }),
     ]),
   })
+})
+
+it('uses the top-level sourcemap option when a hook has no environment', async ({
+  onTestFinished,
+}) => {
+  const root = fs.mkdtempSync(
+    path.join(fs.realpathSync(os.tmpdir()), 'plugin-vue-'),
+  )
+  onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }))
+
+  const file = normalizePath(path.join(root, 'Comp.vue'))
+  const source =
+    '<script setup lang="ts">const message: string = "hello"</script>\n' +
+    '<template>{{ message }}</template>'
+  fs.writeFileSync(file, source)
+
+  const plugin = vue()
+  await resolveConfig(
+    {
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      plugins: [plugin],
+      build: { sourcemap: true },
+    },
+    'build',
+  )
+
+  const context = {
+    warn: vi.fn(),
+    error: vi.fn((error: unknown) => {
+      throw error
+    }),
+  }
+  const transform = (
+    plugin.transform as { handler: (this: object, ...args: any[]) => any }
+  ).handler
+  const load = (
+    plugin.load as { handler: (this: object, ...args: any[]) => any }
+  ).handler
+  await transform.call(context, source, file)
+  const loaded = load.call(
+    context,
+    `${file}?vue&type=script&setup=true&lang.ts`,
+  )
+  expect(loaded?.map?.sources).toContain(file)
 })
