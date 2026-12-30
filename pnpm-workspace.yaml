@@ -35,7 +35,8 @@ strictPeerDependencies: false
 
 shellEmulator: true
 
-dedupePeers: true
+lockfile:
+  format: v13
 
 patchedDependencies:
   '@rollup/plugin-swc': patches/@rollup__plugin-swc.patch
