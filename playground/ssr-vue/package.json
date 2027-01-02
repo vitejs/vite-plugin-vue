@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@vitejs/test-example-external-component": "file:example-external-component",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },

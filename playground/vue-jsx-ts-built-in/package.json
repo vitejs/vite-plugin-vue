@@ -14,8 +14,8 @@
   },
   "devDependencies": {
     "@babel/plugin-syntax-decorators": "^7.29.17",
-    "@rollup/plugin-swc": "^0.5.0",
-    "@swc/core": "^1.16.31",
+    "@rollup/plugin-swc": "^0.5.1",
+    "@swc/core": "^1.16.32",
     "@vitejs/plugin-vue": "workspace:*",
     "@vitejs/plugin-vue-jsx": "workspace:*",
     "rollup": "^4.71.1"
