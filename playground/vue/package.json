@@ -16,8 +16,8 @@
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
     "@vitejs/plugin-vue": "workspace:*",
-    "js-yaml": "^5.6.0",
-    "less": "^4.9.1",
+    "js-yaml": "^5.6.2",
+    "less": "^4.11.0",
     "pug": "^3.0.4",
     "sass": "^1.109.0",
     "stylus": "^0.64.0",
